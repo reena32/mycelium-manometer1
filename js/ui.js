@@ -35,10 +35,8 @@ window.MM = window.MM || {};
         nutrients: document.getElementById('metric-nutrients'),
         spores: document.getElementById('metric-spores'),
         integrity: document.getElementById('metric-integrity'),
-        needle: document.getElementById('manometer-needle'),
-        targetMarker: document.getElementById('manometer-target-marker'),
+        manometerCanvas: document.getElementById('manometer-canvas'),
         gaugeTargetLabel: document.getElementById('gauge-target-label'),
-        readout: document.getElementById('manometer-readout'),
         statusPill: document.getElementById('pressure-status'),
         strataLabel: document.getElementById('strata-label'),
         inspector: document.getElementById('node-inspector'),
@@ -65,6 +63,7 @@ window.MM = window.MM || {};
       };
 
       this._bindEvents();
+      this.manometer = MM.ManometerRenderer ? new MM.ManometerRenderer(this.el.manometerCanvas) : null;
       this.renderLevels(MM.LEVELS || [], 1);
     }
 
@@ -247,13 +246,9 @@ window.MM = window.MM || {};
       this.el.spores.textContent = String(sim.spores);
       this.el.integrity.textContent = `${Math.round(sim.integrity)}%`;
 
-      const angle = -120 + (p / C.MAX_GAUGE_PRESSURE) * 240;
-      this.el.needle.setAttribute('transform', `rotate(${angle.toFixed(1)} 70 70)`);
-      if (this.el.targetMarker) {
-        const tAngle = -120 + (tp / C.MAX_GAUGE_PRESSURE) * 240;
-        this.el.targetMarker.setAttribute('transform', `rotate(${tAngle.toFixed(1)} 70 70)`);
+      if (this.manometer) {
+        this.manometer.render(sim);
       }
-      this.el.readout.textContent = String(Math.round(p));
 
       const pill = this.el.statusPill;
       pill.classList.remove('status-calm', 'status-elevated', 'status-critical');

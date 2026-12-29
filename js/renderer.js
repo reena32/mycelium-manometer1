@@ -641,6 +641,9 @@ window.MM = window.MM || {};
 
     _drawPressureTanks(ctx, sim) {
       if (!sim.tanks || !sim.tanks.length) return;
+      const crownX = C.WORLD_WIDTH * 0.5;
+      const crownY = C.SURFACE_Y + 4;
+
       for (let i = 0; i < sim.tanks.length; i++) {
         const t = sim.tanks[i];
         const p = Math.round(t.pressure);
@@ -650,6 +653,28 @@ window.MM = window.MM || {};
         const warning = t.warning || p >= safe - 18;
         const statusText = overLimit ? 'BLOWOUT!' : warning ? 'WARNING' : t.stabilized ? 'STABILIZED' : 'UNSTABLE';
         const statusColor = (overLimit || warning) ? '#ff4d4d' : t.stabilized ? '#3de0b8' : '#57b0ff';
+
+        // Glowing fungal hyphae conduit from manometer crown to pressure tank
+        const ctrlX = (crownX + t.x) * 0.5 + (t.x < crownX ? -28 : 28);
+        const ctrlY = (crownY + t.y) * 0.5;
+        ctx.save();
+        ctx.strokeStyle = sim.exactMatchFlash > 0 ? 'rgba(126, 247, 212, 0.55)' : `${statusColor}33`;
+        ctx.lineWidth = sim.exactMatchFlash > 0 ? 8 : 5;
+        ctx.beginPath();
+        ctx.moveTo(crownX, crownY);
+        ctx.quadraticCurveTo(ctrlX, ctrlY, t.x, t.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = sim.exactMatchFlash > 0 ? '#7ef7d4' : statusColor;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 10]);
+        ctx.lineDashOffset = -sim.time * (sim.exactMatchFlash > 0 ? 95 : 24);
+        ctx.beginPath();
+        ctx.moveTo(crownX, crownY);
+        ctx.quadraticCurveTo(ctrlX, ctrlY, t.x, t.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
 
         const shakeAmp = overLimit ? 4.2 : warning ? 1.8 : 0;
         const shakeX = shakeAmp ? (Math.random() - 0.5) * shakeAmp * 2 : 0;

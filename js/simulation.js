@@ -552,6 +552,32 @@ window.MM = window.MM || {};
           for (let i = 0; i < this.nodes.length; i++) {
             this.nodes[i].pressure += (this.targetPressure - this.nodes[i].pressure) * 0.65;
           }
+          // Surge glowing energy pulses through all connected hyphae & tanks
+          const crownX = C.WORLD_WIDTH * 0.5;
+          const crownY = C.SURFACE_Y + 4;
+          for (let i = 0; i < this.tanks.length; i++) {
+            const t = this.tanks[i];
+            for (let k = 0; k < 3; k++) {
+              this.pulses.push({
+                ax: crownX,
+                ay: crownY,
+                bx: t.x,
+                by: t.y,
+                t: -k * 0.14,
+                speed: 1.45,
+                color: '#7ef7d4'
+              });
+            }
+          }
+          for (let i = 0; i < this.edges.length; i++) {
+            const e = this.edges[i];
+            if (e.ruptured) continue;
+            const a = this.getNodeById(e.a);
+            const b = this.getNodeById(e.b);
+            if (a && b) {
+              this.pulses.push({ ax: a.x, ay: a.y, bx: b.x, by: b.y, t: 0, speed: 1.6, color: '#a6fff0' });
+            }
+          }
           this._spawnBurst(C.WORLD_WIDTH * 0.5, C.SURFACE_Y + 4, '#7ef7d4', 18);
           this.onEvent('spore', 'Exact Match! Tank stabilized (+1 Move)');
         }

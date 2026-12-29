@@ -38,6 +38,10 @@ window.MM = window.MM || {};
       this.score = 0;
       this.maxMoves = this.level.maxMoves != null ? this.level.maxMoves : 30;
       this.remainingMoves = this.maxMoves;
+      this.timeLimit = this.level.timeLimit != null ? this.level.timeLimit : 120;
+      this.remainingTime = this.timeLimit;
+      this.exactMatches = 0;
+      this.ruptureCount = 0;
       this.targetPressure = this.level.targetPressure != null ? this.level.targetPressure : 60;
       this.progress = 0;
       this.integrity = 100;
@@ -349,9 +353,18 @@ window.MM = window.MM || {};
 
       if (!this.victory && this.level && this.level.targetDepth && this.maxDepthMeters >= this.level.targetDepth && allTanksStable) {
         this.victory = true;
-        this.score += 250 + this.remainingMoves * 20;
+        const moveBonus = this.remainingMoves * 25;
+        const cleanBonus = this.ruptureCount === 0 ? 150 : 0;
+        this.score += 250 + moveBonus + cleanBonus;
         this._spawnBurst(newNode.x, newNode.y, '#c685ff', 22);
         this.onEvent('victory', `${this.level.name} complete! Reached ${this.level.targetDepth} m`);
+      }
+
+      // Obstacle avoidance bonus: growing safely near a rock or dormant spore without hitting it
+      const nearHazard = this.rocks.some((r) => dist(newNode.x, newNode.y, r.x, r.y) < r.rx + 36)
+        || this.dormantSpores.some((ds) => dist(newNode.x, newNode.y, ds.x, ds.y) < ds.radius + 36);
+      if (nearHazard) {
+        this.score += 35;
       }
 
       // Check pocket discovery
@@ -487,6 +500,13 @@ window.MM = window.MM || {};
     update(dt) {
       if (this.gameOver) return;
       this.time += dt;
+      this.remainingTime = Math.max(0, this.remainingTime - dt);
+      if (this.remainingTime <= 0 && !this.victory) {
+        this.gameOver = true;
+        this.gameOverReason = 'Time expired before the fungal network was stabilized.';
+        this.onEvent('gameover', this.gameOverReason);
+        return;
+      }
       if (this.ruptureCooldown > 0) this.ruptureCooldown -= dt;
       if (this.exactMatchCooldown > 0) this.exactMatchCooldown -= dt;
       if (this.exactMatchFlash > 0) this.exactMatchFlash = Math.max(0, this.exactMatchFlash - dt * 1.4);
@@ -577,9 +597,10 @@ window.MM = window.MM || {};
         if (this.exactMatchCooldown <= 0) {
           this.exactMatchCooldown = 5.0;
           this.exactMatchFlash = 1.0;
+          this.exactMatches += 1;
           this.remainingMoves = Math.min(this.maxMoves, this.remainingMoves + 1);
           this.integrity = Math.min(100, this.integrity + 6);
-          this.score += 75;
+          this.score += 150;
           for (let i = 0; i < this.nodes.length; i++) {
             this.nodes[i].pressure += (this.targetPressure - this.nodes[i].pressure) * 0.65;
           }
@@ -627,6 +648,7 @@ window.MM = window.MM || {};
         if (node) {
           t.pressure = node.pressure;
           t.stabilized = Math.abs(t.pressure - t.targetPressure) <= 4;
+          if (t.stabilized) this.score += 8 * dt;
           t.warning = t.pressure >= t.safeLimit - 18;
 
           // Pressure leakage particle effect when tank is in warning/danger state
@@ -696,6 +718,7 @@ window.MM = window.MM || {};
           this._spawnBurst(hottest.x, hottest.y, '#e066ff', 20);
           hottest.pressure = Math.max(40, hottest.pressure - 34);
           this.integrity = Math.max(0, this.integrity - 9);
+          this.ruptureCount += 1;
           this.onEvent('rupture', 'Overpressure surge! Integrity damaged — vent pressure!');
         }
       } else if (this.networkPressure < C.ELEVATED_PRESSURE && this.water > 18) {

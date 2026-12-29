@@ -26,6 +26,7 @@ window.MM = window.MM || {};
         hudLevel: document.getElementById('hud-level'),
         depthBadge: document.getElementById('depth-badge'),
         moves: document.getElementById('metric-moves'),
+        time: document.getElementById('metric-time'),
         score: document.getElementById('metric-score'),
         tankPressure: document.getElementById('metric-tank-pressure'),
         targetPressure: document.getElementById('metric-target-pressure'),
@@ -242,6 +243,13 @@ window.MM = window.MM || {};
       if (this.el.moves) {
         this.el.moves.textContent = String(sim.remainingMoves);
         this.el.moves.classList.toggle('low', sim.remainingMoves <= 5);
+      }
+      if (this.el.time) {
+        const secs = Math.ceil(sim.remainingTime || 0);
+        const mins = Math.floor(secs / 60);
+        const rem = String(secs % 60).padStart(2, '0');
+        this.el.time.textContent = `${mins}:${rem}`;
+        this.el.time.classList.toggle('low', secs <= 15);
       }
       if (this.el.score) {
         this.el.score.textContent = String(Math.floor(sim.score));

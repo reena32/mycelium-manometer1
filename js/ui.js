@@ -130,19 +130,21 @@ window.MM = window.MM || {};
       });
     }
 
-    renderLevels(levels, selectedId) {
+    renderLevels(levels, selectedId, unlockedLevel) {
       if (!this.el.levelGrid) return;
+      const maxUnlocked = unlockedLevel || 1;
       this.el.levelGrid.innerHTML = '';
 
       levels.forEach((lvl) => {
+        const locked = lvl.id > maxUnlocked;
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = 'level-card' + (lvl.id === selectedId ? ' selected' : '');
+        card.className = 'level-card' + (lvl.id === selectedId ? ' selected' : '') + (locked ? ' locked' : '');
         card.style.setProperty('--lvl-accent', lvl.accent);
         card.innerHTML = `
           <div class="level-top">
             <span class="level-name">${lvl.id}. ${lvl.name}</span>
-            <span class="level-diff">${lvl.difficulty}</span>
+            <span class="level-diff">${locked ? '🔒 Locked' : lvl.difficulty}</span>
           </div>
           <div class="level-meta">${lvl.stratum} · Goal ${lvl.targetDepth} m</div>
           <p class="level-desc">${lvl.description}</p>

@@ -871,6 +871,12 @@ h2 {
   box-shadow: 0 0 20px rgba(61, 224, 184, 0.2);
 }
 
+.level-card.locked {
+  opacity: 0.48;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+
 .level-top {
   display: flex;
   justify-content: space-between;

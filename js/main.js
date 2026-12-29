@@ -8,6 +8,12 @@
   const renderer = new MM.Renderer(canvas);
 
   const LEVELS = MM.LEVELS || [];
+  let unlockedLevel = 1;
+  try {
+    const saved = parseInt(localStorage.getItem('mm_unlocked_level'), 10);
+    if (saved >= 1 && saved <= LEVELS.length) unlockedLevel = saved;
+  } catch (e) {}
+
   let selectedLevelId = LEVELS.length ? LEVELS[0].id : 1;
   let mode = 'title'; // title | levels | howto | exit | playing | paused | victory | gameover
   let activeTool = 'grow';
@@ -57,7 +63,7 @@
     onOpenLevels: function () {
       sound.unlock();
       mode = 'levels';
-      ui.renderLevels(LEVELS, selectedLevelId);
+      ui.renderLevels(LEVELS, selectedLevelId, unlockedLevel);
       ui.setScreen('levels');
     },
     onOpenHowTo: function () {
@@ -66,10 +72,15 @@
       ui.setScreen('howto');
     },
     onSelectLevel: function (levelId) {
+      if (levelId > unlockedLevel) {
+        sound.play('deny');
+        ui.showToast(`Complete Level ${levelId - 1} to unlock!`);
+        return;
+      }
       sound.unlock();
       sound.play('tap');
       selectedLevelId = levelId;
-      ui.renderLevels(LEVELS, selectedLevelId);
+      ui.renderLevels(LEVELS, selectedLevelId, unlockedLevel);
     },
     onReturnMenu: function () {
       sound.unlock();
@@ -157,6 +168,10 @@
     if (eventName === 'victory') {
       sound.play('spore');
       const idx = LEVELS.findIndex((l) => l.id === selectedLevelId);
+      if (selectedLevelId >= unlockedLevel && unlockedLevel < LEVELS.length) {
+        unlockedLevel = selectedLevelId + 1;
+        try { localStorage.setItem('mm_unlocked_level', String(unlockedLevel)); } catch (e) {}
+      }
       mode = 'victory';
       ui.updateVictory(sim, idx < LEVELS.length - 1);
       ui.setScreen('victory');

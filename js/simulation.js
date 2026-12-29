@@ -25,6 +25,7 @@ window.MM = window.MM || {};
       this.nodes = [];
       this.edges = [];
       this.tanks = [];
+      this.dormantSpores = [];
       this.pockets = [];
       this.rocks = [];
       this.pulses = [];
@@ -112,6 +113,21 @@ window.MM = window.MM || {};
           rx,
           ry,
           angle: (Math.random() - 0.5) * 0.45
+        });
+      }
+
+      // Dormant spore dead-ends along subterranean pathways
+      for (let i = 0; i < 8; i++) {
+        const y = C.SURFACE_Y + 230 + i * 240 + (Math.random() - 0.5) * 60;
+        const x = 180 + Math.random() * (C.WORLD_WIDTH - 360);
+        this.dormantSpores.push({
+          x,
+          y: Math.min(C.WORLD_HEIGHT - 80, y),
+          radius: 26 + Math.random() * 8,
+          cycle: 14 + Math.random() * 6,
+          timer: Math.random() * 10,
+          activeDuration: 5.5,
+          state: 'dormant' // dormant | warning | active
         });
       }
     }
@@ -267,6 +283,12 @@ window.MM = window.MM || {};
       }
       if (this.isInsideRock(tx, ty)) {
         return { ok: false, reason: 'Blocked by dense shale rock' };
+      }
+      for (let i = 0; i < this.dormantSpores.length; i++) {
+        const ds = this.dormantSpores[i];
+        if (ds.state === 'active' && dist(tx, ty, ds.x, ds.y) <= ds.radius + 10) {
+          return { ok: false, reason: 'Blocked by active spore dead-end!' };
+        }
       }
       if (this.remainingMoves <= 0) {
         return { ok: false, reason: 'No moves remaining!' };
@@ -620,6 +642,25 @@ window.MM = window.MM || {};
             this.onEvent('gameover', this.gameOverReason);
             return;
           }
+        }
+      }
+
+      // Update dormant spore dead-ends (dormant -> warning -> active penalty)
+      for (let i = 0; i < this.dormantSpores.length; i++) {
+        const ds = this.dormantSpores[i];
+        ds.timer += dt;
+        if (ds.state === 'dormant' && ds.timer >= ds.cycle - 3.0) {
+          ds.state = 'warning';
+        } else if (ds.state === 'warning' && ds.timer >= ds.cycle) {
+          ds.state = 'active';
+          ds.timer = 0;
+          this.integrity = Math.max(0, this.integrity - 4);
+          this.networkPressure = Math.min(C.MAX_GAUGE_PRESSURE, this.networkPressure + 8);
+          this._spawnBurst(ds.x, ds.y, '#ff5b99', 16);
+          this.onEvent('rupture', 'Dormant spore activated! Pathway blocked (-4% Integrity)');
+        } else if (ds.state === 'active' && ds.timer >= ds.activeDuration) {
+          ds.state = 'dormant';
+          ds.timer = 0;
         }
       }
 

@@ -161,6 +161,7 @@ window.MM = window.MM || {};
       this._drawMushrooms(ctx, sim);
       this._drawDepthMarkers(ctx);
       this._drawRocks(ctx, sim);
+      this._drawDormantSpores(ctx, sim);
       this._drawPockets(ctx, sim);
       this._drawFruitingCrown(ctx, sim);
       this._drawEdges(ctx, sim);
@@ -503,6 +504,41 @@ window.MM = window.MM || {};
         ctx.ellipse(-r.rx * 0.16, -r.ry * 0.25, r.rx * 0.55, r.ry * 0.35, 0, 0, Math.PI * 2);
         ctx.fill();
 
+        ctx.restore();
+      }
+    }
+
+    _drawDormantSpores(ctx, sim) {
+      if (!sim.dormantSpores) return;
+      for (let i = 0; i < sim.dormantSpores.length; i++) {
+        const ds = sim.dormantSpores[i];
+        const isWarn = ds.state === 'warning';
+        const isAct = ds.state === 'active';
+        const pulse = 0.5 + 0.5 * Math.sin(sim.time * (isWarn ? 10 : isAct ? 6 : 2));
+
+        ctx.save();
+        if (isWarn || isAct) {
+          ctx.strokeStyle = isAct ? `rgba(255, 77, 128, ${0.55 + pulse * 0.4})` : `rgba(255, 168, 76, ${0.45 + pulse * 0.45})`;
+          ctx.lineWidth = isAct ? 3 : 2.2;
+          ctx.setLineDash(isAct ? [] : [5, 4]);
+          ctx.beginPath();
+          ctx.arc(ds.x, ds.y, ds.radius + (isWarn ? 6 + pulse * 6 : 4), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        ctx.fillStyle = isAct ? 'rgba(110, 20, 58, 0.85)' : isWarn ? 'rgba(72, 34, 54, 0.8)' : 'rgba(28, 22, 48, 0.72)';
+        ctx.strokeStyle = isAct ? '#ff4d80' : isWarn ? '#ffa84c' : '#8a68c8';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(ds.x, ds.y, ds.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isAct ? '#ffd6e4' : isWarn ? '#ffe0b3' : '#bfa8f2';
+        ctx.font = '700 8.5px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isAct ? 'BLOCKED' : isWarn ? 'WAKING!' : 'DORMANT', ds.x, ds.y + 3);
         ctx.restore();
       }
     }

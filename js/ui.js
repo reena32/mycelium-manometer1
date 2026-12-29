@@ -23,12 +23,21 @@ window.MM = window.MM || {};
         levelGrid: document.getElementById('level-grid'),
         menuSoundIcon: document.getElementById('menu-sound-icon'),
         menuSoundLabel: document.getElementById('menu-sound-label'),
+        hudLevel: document.getElementById('hud-level'),
         depthBadge: document.getElementById('depth-badge'),
+        moves: document.getElementById('metric-moves'),
+        score: document.getElementById('metric-score'),
+        tankPressure: document.getElementById('metric-tank-pressure'),
+        targetPressure: document.getElementById('metric-target-pressure'),
+        progressText: document.getElementById('metric-progress-text'),
+        progressFill: document.getElementById('metric-progress-fill'),
         water: document.getElementById('metric-water'),
         nutrients: document.getElementById('metric-nutrients'),
         spores: document.getElementById('metric-spores'),
         integrity: document.getElementById('metric-integrity'),
         needle: document.getElementById('manometer-needle'),
+        targetMarker: document.getElementById('manometer-target-marker'),
+        gaugeTargetLabel: document.getElementById('gauge-target-label'),
         readout: document.getElementById('manometer-readout'),
         statusPill: document.getElementById('pressure-status'),
         strataLabel: document.getElementById('strata-label'),
@@ -153,6 +162,9 @@ window.MM = window.MM || {};
       if (mode !== 'playing') {
         this.el.inspector.classList.add('hidden');
       }
+      if (this.el.btnPause) {
+        this.el.btnPause.textContent = mode === 'paused' ? '▶ Resume' : '❚❚ Pause';
+      }
     }
 
     setActiveTool(tool) {
@@ -204,16 +216,42 @@ window.MM = window.MM || {};
     }
 
     updateHUD(sim, cameraY) {
-      const goal = sim.level && sim.level.targetDepth ? ` / ${sim.level.targetDepth}m` : '';
+      const lvl = sim.level;
+      if (this.el.hudLevel && lvl) {
+        this.el.hudLevel.textContent = `LVL ${lvl.id} · ${lvl.name}`;
+      }
+      const goal = lvl && lvl.targetDepth ? ` / ${lvl.targetDepth}m` : '';
       this.el.depthBadge.textContent = `${sim.maxDepthMeters.toFixed(1)}m${goal}`;
+
+      if (this.el.moves) {
+        this.el.moves.textContent = String(sim.remainingMoves);
+        this.el.moves.classList.toggle('low', sim.remainingMoves <= 5);
+      }
+      if (this.el.score) {
+        this.el.score.textContent = String(Math.floor(sim.score));
+      }
+
+      const p = Math.max(0, Math.min(C.MAX_GAUGE_PRESSURE, sim.networkPressure));
+      const tp = Math.max(0, Math.min(C.MAX_GAUGE_PRESSURE, sim.targetPressure || 55));
+      if (this.el.tankPressure) this.el.tankPressure.textContent = `${Math.round(p)} kPa`;
+      if (this.el.targetPressure) this.el.targetPressure.textContent = `${Math.round(tp)} kPa`;
+      if (this.el.gaugeTargetLabel) this.el.gaugeTargetLabel.textContent = `Target: ${Math.round(tp)} kPa`;
+
+      const pct = Math.max(0, Math.min(100, Math.round(sim.progress || 0)));
+      if (this.el.progressText) this.el.progressText.textContent = `${pct}%`;
+      if (this.el.progressFill) this.el.progressFill.style.width = `${pct}%`;
+
       this.el.water.textContent = `${Math.round(sim.water)}%`;
       this.el.nutrients.textContent = String(Math.floor(sim.nutrients));
       this.el.spores.textContent = String(sim.spores);
       this.el.integrity.textContent = `${Math.round(sim.integrity)}%`;
 
-      const p = Math.max(0, Math.min(C.MAX_GAUGE_PRESSURE, sim.networkPressure));
       const angle = -120 + (p / C.MAX_GAUGE_PRESSURE) * 240;
       this.el.needle.setAttribute('transform', `rotate(${angle.toFixed(1)} 70 70)`);
+      if (this.el.targetMarker) {
+        const tAngle = -120 + (tp / C.MAX_GAUGE_PRESSURE) * 240;
+        this.el.targetMarker.setAttribute('transform', `rotate(${tAngle.toFixed(1)} 70 70)`);
+      }
       this.el.readout.textContent = String(Math.round(p));
 
       const pill = this.el.statusPill;

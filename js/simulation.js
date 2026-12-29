@@ -33,6 +33,11 @@ window.MM = window.MM || {};
       this.nutrients = this.level.startNutrients != null ? this.level.startNutrients : C.START_NUTRIENTS;
       this.water = C.START_WATER;
       this.spores = 0;
+      this.score = 0;
+      this.maxMoves = this.level.maxMoves != null ? this.level.maxMoves : 30;
+      this.remainingMoves = this.maxMoves;
+      this.targetPressure = this.level.targetPressure != null ? this.level.targetPressure : 60;
+      this.progress = 0;
       this.integrity = 100;
       this.networkPressure = Math.max(18, C.START_PRESSURE + (this.level.pressureOffset || 0));
       this.maxDepthMeters = 0;
@@ -238,6 +243,9 @@ window.MM = window.MM || {};
       if (this.isInsideRock(tx, ty)) {
         return { ok: false, reason: 'Blocked by dense shale rock' };
       }
+      if (this.remainingMoves <= 0) {
+        return { ok: false, reason: 'No moves remaining!' };
+      }
       if (this.nutrients < C.COST_GROW) {
         return { ok: false, reason: `Need ${C.COST_GROW} nutrients to grow` };
       }
@@ -253,6 +261,8 @@ window.MM = window.MM || {};
       }
 
       this.nutrients -= check.cost;
+      this.remainingMoves = Math.max(0, this.remainingMoves - 1);
+      this.score += 25;
       const newNode = this._addNode(check.x, check.y, 'node', check.parent.pressure * 0.94);
       this._addEdge(check.parent, newNode);
 
@@ -261,11 +271,17 @@ window.MM = window.MM || {};
 
       const depthM = this.getDepthMeters(newNode.y);
       if (depthM > this.maxDepthMeters) {
+        this.score += Math.round((depthM - this.maxDepthMeters) * 12);
         this.maxDepthMeters = depthM;
+      }
+
+      if (this.level && this.level.targetDepth) {
+        this.progress = Math.min(100, (this.maxDepthMeters / this.level.targetDepth) * 100);
       }
 
       if (!this.victory && this.level && this.level.targetDepth && this.maxDepthMeters >= this.level.targetDepth) {
         this.victory = true;
+        this.score += 250 + this.remainingMoves * 20;
         this._spawnBurst(newNode.x, newNode.y, '#c685ff', 22);
         this.onEvent('victory', `${this.level.name} complete! Reached ${this.level.targetDepth} m`);
       }
@@ -279,17 +295,26 @@ window.MM = window.MM || {};
           if (p.type === 'spore') {
             this.spores += 1;
             this.nutrients += 12;
+            this.score += 120;
             p.amount = 0;
             this.onEvent('spore', 'Spore geode harvested! +1 Spore, +12 Nutrients');
           } else if (p.type === 'water') {
             this.water = Math.min(100, this.water + 16);
+            this.score += 65;
             this.onEvent('tap', 'Tapped water pocket — hydration rising');
           } else {
             this.nutrients += 10;
+            this.score += 70;
             this.onEvent('tap', 'Tapped nutrient vein — +10 Nutrients');
           }
           this._spawnBurst(p.x, p.y, p.type === 'water' ? '#3eb8ff' : p.type === 'spore' ? '#c685ff' : '#38e8a8', 14);
         }
+      }
+
+      if (!this.victory && this.remainingMoves <= 0) {
+        this.gameOver = true;
+        this.gameOverReason = 'You ran out of moves before reaching the target depth.';
+        this.onEvent('gameover', this.gameOverReason);
       }
 
       this._spawnBurst(newNode.x, newNode.y, '#39d2c0', 7);
@@ -312,7 +337,13 @@ window.MM = window.MM || {};
         this.onEvent('deny', `Need ${C.COST_PUMP} nutrients for a pump bulb`);
         return false;
       }
+      if (this.remainingMoves <= 0) {
+        this.onEvent('deny', 'No moves remaining!');
+        return false;
+      }
       this.nutrients -= C.COST_PUMP;
+      this.remainingMoves = Math.max(0, this.remainingMoves - 1);
+      this.score += 40;
       node.type = 'pump';
       node.valveOpen = false;
       this._spawnBurst(node.x, node.y, '#66a6ff', 12);
@@ -336,7 +367,13 @@ window.MM = window.MM || {};
         this.onEvent('deny', `Need ${C.COST_VALVE} nutrients for a relief valve`);
         return false;
       }
+      if (this.remainingMoves <= 0) {
+        this.onEvent('deny', 'No moves remaining!');
+        return false;
+      }
       this.nutrients -= C.COST_VALVE;
+      this.remainingMoves = Math.max(0, this.remainingMoves - 1);
+      this.score += 35;
       node.type = 'valve';
       node.valveOpen = true;
       this._spawnBurst(node.x, node.y, '#4eb8ff', 10);
@@ -462,6 +499,15 @@ window.MM = window.MM || {};
             color: avgP > C.ELEVATED_PRESSURE ? '#f2b84b' : '#4ee8d7'
           });
         }
+      }
+
+      // Bonus score tick when tank pressure stays near target pressure
+      if (Math.abs(this.networkPressure - this.targetPressure) <= 12) {
+        this.score += 6 * dt;
+      }
+
+      if (this.level && this.level.targetDepth) {
+        this.progress = Math.min(100, (this.maxDepthMeters / this.level.targetDepth) * 100);
       }
 
       // Compute aggregate network pressure & stress damage

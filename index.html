@@ -16,34 +16,53 @@
       <header id="hud-top" class="hud-top hidden">
         <div class="hud-brand">
           <span class="brand-dot" aria-hidden="true"></span>
-          <span class="brand-title">MYCELIUM MANOMETER</span>
-          <span id="depth-badge" class="badge">0.0 m</span>
+          <div class="level-stack">
+            <span id="hud-level" class="hud-level-name">LVL 1 · Emerald Canopy</span>
+            <span id="depth-badge" class="badge">0.0m / 22m</span>
+          </div>
         </div>
 
         <div class="hud-metrics">
+          <div class="metric-card" title="Remaining Moves">
+            <span class="metric-label">Moves</span>
+            <span id="metric-moves" class="metric-value moves">28</span>
+          </div>
+          <div class="metric-card" title="Current Score">
+            <span class="metric-label">Score</span>
+            <span id="metric-score" class="metric-value score">0</span>
+          </div>
+          <div class="metric-card" title="Current Tank Pressure">
+            <span class="metric-label">Tank P.</span>
+            <span id="metric-tank-pressure" class="metric-value pressure">32 kPa</span>
+          </div>
+          <div class="metric-card" title="Target Pressure">
+            <span class="metric-label">Target P.</span>
+            <span id="metric-target-pressure" class="metric-value target-p">55 kPa</span>
+          </div>
           <div class="metric-card" title="System Hydration">
             <span class="metric-label">Water</span>
             <span id="metric-water" class="metric-value water">100%</span>
           </div>
           <div class="metric-card" title="Stored Nutrients">
             <span class="metric-label">Nutrients</span>
-            <span id="metric-nutrients" class="metric-value nutrient">40</span>
+            <span id="metric-nutrients" class="metric-value nutrient">56</span>
           </div>
-          <div class="metric-card" title="Bioluminescent Spores">
-            <span class="metric-label">Spores</span>
-            <span id="metric-spores" class="metric-value spore">0</span>
-          </div>
-          <div class="metric-card" title="Network Integrity">
-            <span class="metric-label">Integrity</span>
-            <span id="metric-integrity" class="metric-value integrity">100%</span>
+          <div class="metric-card progress-card" title="Level Progress">
+            <div class="progress-head">
+              <span class="metric-label">Progress</span>
+              <span id="metric-progress-text" class="progress-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="metric-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
           </div>
         </div>
 
         <div class="hud-actions">
-          <button id="btn-speed" class="icon-btn" type="button" title="Toggle simulation speed (Space/1/2)" aria-label="Simulation speed">1×</button>
-          <button id="btn-pause" class="icon-btn" type="button" title="Pause / Resume (P)" aria-label="Pause">❚❚</button>
+          <button id="btn-speed" class="icon-btn" type="button" title="Toggle simulation speed" aria-label="Simulation speed">1×</button>
           <button id="btn-mute" class="icon-btn" type="button" title="Mute / Unmute audio (M)" aria-label="Toggle audio">♪</button>
-          <button id="btn-reset" class="icon-btn" type="button" title="Restart expedition" aria-label="Restart">↻</button>
+          <button id="btn-pause" class="hud-ctrl-btn" type="button" title="Pause / Resume (P)" aria-label="Pause">❚❚ Pause</button>
+          <button id="btn-reset" class="hud-ctrl-btn restart-btn" type="button" title="Restart level" aria-label="Restart">↻ Restart</button>
         </div>
       </header>
 
@@ -71,6 +90,11 @@
             <path d="M 70 22 A 48 48 0 0 1 106 42" fill="none" stroke="#57b0ff" stroke-width="5" stroke-linecap="round" opacity="0.92"/>
             <path d="M 106 42 A 48 48 0 0 1 112 98" fill="none" stroke="#d56bff" stroke-width="5" stroke-linecap="round" opacity="0.95"/>
 
+            <!-- Target pressure marker rotated dynamically via JS -->
+            <g id="manometer-target-marker" transform="rotate(-37 70 70)">
+              <polygon points="70,15 65.5,24 74.5,24" fill="#3de0b8" stroke="#06141a" stroke-width="1"/>
+            </g>
+
             <!-- Needle group rotated dynamically via JS -->
             <g id="manometer-needle" transform="rotate(-120 70 70)">
               <polygon points="70,24 67.2,72 72.8,72" fill="#f7f1de"/>
@@ -84,7 +108,12 @@
         </div>
         <div class="gauge-caption">
           <span id="pressure-status" class="status-pill status-calm">OPTIMAL</span>
+          <span id="gauge-target-label" class="strata-label">Target: 55 kPa</span>
           <span id="strata-label" class="strata-label">Topsoil Loam</span>
+          <span class="mini-stats">
+            <span title="Spores">✦ <strong id="metric-spores">0</strong></span>
+            <span title="Integrity">♥ <strong id="metric-integrity">100%</strong></span>
+          </span>
         </div>
       </aside>
 

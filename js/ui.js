@@ -64,6 +64,14 @@ window.MM = window.MM || {};
 
       this._bindEvents();
       this.manometer = MM.ManometerRenderer ? new MM.ManometerRenderer(this.el.manometerCanvas) : null;
+      if (this.manometer) {
+        this.manometer.onAdjust = (normHeight, isLeftArm) => {
+          if (this.cb.onAdjustPressure) this.cb.onAdjustPressure(normHeight, isLeftArm);
+        };
+        this.manometer.onStep = (delta) => {
+          if (this.cb.onStepPressure) this.cb.onStepPressure(delta);
+        };
+      }
       this.renderLevels(MM.LEVELS || [], 1);
     }
 

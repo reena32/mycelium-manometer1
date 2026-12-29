@@ -9,7 +9,48 @@ window.MM = window.MM || {};
       this.ctx = canvas ? canvas.getContext('2d') : null;
       this.displayLeft = 0.5;
       this.displayRight = 0.5;
+      this.onAdjust = null;
+      this._dragging = false;
       this._setupHiDPI();
+      this._bindControls();
+    }
+
+    _bindControls() {
+      if (!this.canvas) return;
+      const updateFromPointer = (e) => {
+        if (!this.onAdjust) return;
+        const rect = this.canvas.getBoundingClientRect();
+        const relY = (e.clientY - rect.top) / rect.height;
+        const relX = (e.clientX - rect.left) / rect.width;
+        // Map vertical position inside tube (0.22..0.78) to normalized height 0.88..0.12
+        const clamped = Math.max(0.12, Math.min(0.88, 1 - (relY - 0.18) / 0.64));
+        const isLeftArm = relX < 0.5;
+        this.onAdjust(clamped, isLeftArm);
+      };
+
+      this.canvas.addEventListener('pointerdown', (e) => {
+        this._dragging = true;
+        this.canvas.setPointerCapture(e.pointerId);
+        updateFromPointer(e);
+      });
+
+      this.canvas.addEventListener('pointermove', (e) => {
+        if (this._dragging) updateFromPointer(e);
+      });
+
+      const stop = (e) => {
+        if (this._dragging) {
+          this._dragging = false;
+          try { this.canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+      };
+      this.canvas.addEventListener('pointerup', stop);
+      this.canvas.addEventListener('pointercancel', stop);
+
+      this.canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (this.onStep) this.onStep(e.deltaY < 0 ? 4 : -4);
+      }, { passive: false });
     }
 
     _setupHiDPI() {

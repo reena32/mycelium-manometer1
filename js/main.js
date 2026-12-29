@@ -122,6 +122,20 @@
     },
     onCloseInspector: function () {
       sim.selectedNodeId = null;
+    },
+    onAdjustPressure: function (normHeight, isLeftArm) {
+      if (mode !== 'playing') return;
+      const tp = sim.targetPressure || 55;
+      const diffRatio = isLeftArm ? (0.5 - normHeight) / 0.65 : (normHeight - 0.5) / 0.65;
+      const nextP = Math.max(12, Math.min(C.MAX_GAUGE_PRESSURE, tp + diffRatio * C.MAX_GAUGE_PRESSURE));
+      sim.networkPressure = nextP;
+      sim.nodes.forEach((n) => { n.pressure = nextP; });
+    },
+    onStepPressure: function (delta) {
+      if (mode !== 'playing') return;
+      const nextP = Math.max(12, Math.min(C.MAX_GAUGE_PRESSURE, sim.networkPressure + delta));
+      sim.networkPressure = nextP;
+      sim.nodes.forEach((n) => { n.pressure = nextP; });
     }
   });
 
@@ -270,13 +284,20 @@
     lastTime = now;
 
     if (mode === 'playing') {
-      // Smooth keyboard camera pan
+      // Smooth keyboard camera pan (WASD) + liquid column adjustment (ArrowUp/ArrowDown)
       const panSpeed = 420 / camera.zoom;
-      if (keys.has('arrowup') || keys.has('w')) camera.y -= panSpeed * rawDt;
-      if (keys.has('arrowdown') || keys.has('s')) camera.y += panSpeed * rawDt;
+      if (keys.has('w')) camera.y -= panSpeed * rawDt;
+      if (keys.has('s')) camera.y += panSpeed * rawDt;
       if (keys.has('arrowleft') || keys.has('a')) camera.x -= panSpeed * rawDt;
       if (keys.has('arrowright') || keys.has('d')) camera.x += panSpeed * rawDt;
       clampCamera();
+
+      if (keys.has('arrowup')) {
+        sim.networkPressure = Math.max(12, Math.min(C.MAX_GAUGE_PRESSURE, sim.networkPressure + 42 * rawDt));
+      }
+      if (keys.has('arrowdown')) {
+        sim.networkPressure = Math.max(12, Math.min(C.MAX_GAUGE_PRESSURE, sim.networkPressure - 42 * rawDt));
+      }
 
       sim.update(rawDt * simSpeed);
       ui.updateHUD(sim, camera.y);

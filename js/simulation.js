@@ -150,8 +150,8 @@ window.MM = window.MM || {};
       const baseTP = (this.level && this.level.targetPressure) || 55;
       const tankSpecs = [
         { name: 'Tank α', node: left,  offset: 0 },
-        { name: 'Tank β', node: right, offset: 4 },
-        { name: 'Tank γ', node: mid,   offset: -4 }
+        { name: 'Tank β', node: right, offset: 8 },
+        { name: 'Tank γ', node: mid,   offset: -6 }
       ];
       const maxTanks = (this.level && this.level.tankCount) ? this.level.tankCount : tankSpecs.length;
       for (let i = 0; i < Math.min(maxTanks, tankSpecs.length); i++) {

@@ -77,14 +77,16 @@ MM.LEVELS = [
     stratum: 'Blue Mycelial Vault',
     difficulty: 'Normal',
     targetDepth: 42,
-    maxMoves: 42,
+    maxMoves: 24,
     targetPressure: 75,
     startNutrients: 48,
     pressureOffset: 4,
-    rockCount: 22,
+    rockCount: 20,
+    tankCount: 2,
+    hasDormantSpores: true,
     cameraY: 420,
     accent: '#42b8ff',
-    description: 'Balanced subterranean pressure with wider shale boulders and deeper water pockets.'
+    description: '2 linked tanks with different target pressures (75 & 83 kPa) and a tight 24-move budget.'
   },
   {
     id: 3,

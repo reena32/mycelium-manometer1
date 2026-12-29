@@ -343,7 +343,11 @@ window.MM = window.MM || {};
         this.progress = Math.min(100, (this.maxDepthMeters / this.level.targetDepth) * 100);
       }
 
-      if (!this.victory && this.level && this.level.targetDepth && this.maxDepthMeters >= this.level.targetDepth) {
+      const allTanksStable = !this.level || !this.level.requireAllTanksStabilized
+        ? true
+        : this.tanks.every((t) => t.stabilized);
+
+      if (!this.victory && this.level && this.level.targetDepth && this.maxDepthMeters >= this.level.targetDepth && allTanksStable) {
         this.victory = true;
         this.score += 250 + this.remainingMoves * 20;
         this._spawnBurst(newNode.x, newNode.y, '#c685ff', 22);

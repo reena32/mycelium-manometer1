@@ -123,5 +123,25 @@ MM.LEVELS = [
     cameraY: 450,
     accent: '#d56bff',
     description: 'Split network lanes, 3 linked tanks, shifting target pressure, fast-cycling spores, and a strict 38-move limit.'
+  },
+  {
+    id: 5,
+    name: 'Abyssal Core',
+    stratum: 'Critical Fungal Core',
+    difficulty: 'Final',
+    targetDepth: 100,
+    maxMoves: 44,
+    targetPressure: 124,
+    startNutrients: 36,
+    pressureOffset: 24,
+    rockCount: 38,
+    tankCount: 3,
+    hasDormantSpores: true,
+    dynamicPressure: true,
+    sporeCycleScale: 0.55,
+    requireAllTanksStabilized: true,
+    cameraY: 460,
+    accent: '#ff4d80',
+    description: 'Final expert challenge: 3 interconnected tanks, critical pressure, rapid spore barriers. Stabilize the complete network to win.'
   }
 ];

@@ -17,7 +17,11 @@ window.MM = window.MM || {};
       this.reset();
     }
 
-    reset() {
+    reset(levelConfig) {
+      this.level = levelConfig || (MM.LEVELS && MM.LEVELS[0]) || {
+        id: 1, name: 'Emerald Canopy', targetDepth: 22, startNutrients: C.START_NUTRIENTS, pressureOffset: 0, rockCount: 22
+      };
+
       this.nodes = [];
       this.edges = [];
       this.pockets = [];
@@ -26,17 +30,18 @@ window.MM = window.MM || {};
       this.particles = [];
       this.ambientSpores = [];
 
-      this.nutrients = C.START_NUTRIENTS;
+      this.nutrients = this.level.startNutrients != null ? this.level.startNutrients : C.START_NUTRIENTS;
       this.water = C.START_WATER;
       this.spores = 0;
       this.integrity = 100;
-      this.networkPressure = C.START_PRESSURE;
+      this.networkPressure = Math.max(18, C.START_PRESSURE + (this.level.pressureOffset || 0));
       this.maxDepthMeters = 0;
       this.time = 0;
       this.ruptureCooldown = 0;
       this.ventFlash = 0;
       this.selectedNodeId = null;
       this.gameOver = false;
+      this.victory = false;
       this.gameOverReason = '';
 
       this._nextNodeId = 1;
@@ -84,7 +89,8 @@ window.MM = window.MM || {};
       );
 
       // Dense subterranean boulders / shale barriers
-      for (let i = 0; i < 22; i++) {
+      const rockTotal = (this.level && this.level.rockCount) || 22;
+      for (let i = 0; i < rockTotal; i++) {
         const y = C.SURFACE_Y + 210 + Math.random() * (totalDepth - 320);
         const x = 110 + Math.random() * (C.WORLD_WIDTH - 220);
         // Keep central shaft clear near the surface
@@ -258,6 +264,12 @@ window.MM = window.MM || {};
         this.maxDepthMeters = depthM;
       }
 
+      if (!this.victory && this.level && this.level.targetDepth && this.maxDepthMeters >= this.level.targetDepth) {
+        this.victory = true;
+        this._spawnBurst(newNode.x, newNode.y, '#c685ff', 22);
+        this.onEvent('victory', `${this.level.name} complete! Reached ${this.level.targetDepth} m`);
+      }
+
       // Check pocket discovery
       for (let i = 0; i < this.pockets.length; i++) {
         const p = this.pockets[i];
@@ -404,7 +416,8 @@ window.MM = window.MM || {};
         const n = this.nodes[i];
         n.growthAnim = Math.min(1, n.growthAnim + dt * 3.8);
         const stratum = this.getStratumAtY(n.y);
-        const targetAmbient = 26 + stratum.pressureMod + (this.water / 100) * 28 + Math.sin(this.time * 0.9 + n.pulsePhase) * 3.5;
+        const offset = (this.level && this.level.pressureOffset) || 0;
+        const targetAmbient = 26 + stratum.pressureMod + offset + (this.water / 100) * 28 + Math.sin(this.time * 0.9 + n.pulsePhase) * 3.5;
         let delta = (targetAmbient - n.pressure) * 0.26 * dt;
 
         // Pumping builds turgor pressure

@@ -7,10 +7,31 @@
   const sound = new MM.SoundEngine();
   const renderer = new MM.Renderer(canvas);
 
-  let mode = 'title'; // title | playing | paused | gameover
+  const LEVELS = MM.LEVELS || [];
+  let selectedLevelId = LEVELS.length ? LEVELS[0].id : 1;
+  let mode = 'title'; // title | levels | howto | exit | playing | paused | victory | gameover
   let activeTool = 'grow';
   let simSpeed = 1;
   let lastTime = performance.now();
+
+  function getSelectedLevel() {
+    return LEVELS.find((l) => l.id === selectedLevelId) || LEVELS[0];
+  }
+
+  function startSelectedLevel() {
+    sound.unlock();
+    const lvl = getSelectedLevel();
+    sim.reset(lvl);
+    camera.x = C.WORLD_WIDTH * 0.5;
+    camera.y = (lvl && lvl.cameraY) || C.SURFACE_Y + 170;
+    camera.zoom = 1.0;
+    mode = 'playing';
+    ui.setScreen('playing');
+    lastTime = performance.now();
+    if (lvl) {
+      ui.showToast(`${lvl.name} — Reach ${lvl.targetDepth} m depth!`);
+    }
+  }
 
   const camera = {
     x: C.WORLD_WIDTH * 0.5,
@@ -27,10 +48,44 @@
 
   const ui = new MM.UIController({
     onStart: function () {
+      startSelectedLevel();
+    },
+    onOpenLevels: function () {
       sound.unlock();
-      mode = 'playing';
-      ui.setScreen('playing');
-      ui.showToast('Tap blue H₂O and amber N pockets below to fuel your network');
+      mode = 'levels';
+      ui.renderLevels(LEVELS, selectedLevelId);
+      ui.setScreen('levels');
+    },
+    onOpenHowTo: function () {
+      sound.unlock();
+      mode = 'howto';
+      ui.setScreen('howto');
+    },
+    onSelectLevel: function (levelId) {
+      sound.unlock();
+      sound.play('tap');
+      selectedLevelId = levelId;
+      ui.renderLevels(LEVELS, selectedLevelId);
+    },
+    onReturnMenu: function () {
+      sound.unlock();
+      mode = 'title';
+      ui.setScreen('title');
+    },
+    onExit: function () {
+      sound.unlock();
+      mode = 'exit';
+      ui.setScreen('exit');
+      try { window.close(); } catch (err) {}
+    },
+    onNextLevel: function () {
+      const idx = LEVELS.findIndex((l) => l.id === selectedLevelId);
+      const next = LEVELS[(idx + 1) % LEVELS.length];
+      if (next) {
+        selectedLevelId = next.id;
+        ui.renderLevels(LEVELS, selectedLevelId);
+      }
+      startSelectedLevel();
     },
     onTogglePause: function () {
       if (mode === 'playing') {
@@ -43,14 +98,7 @@
       }
     },
     onReset: function () {
-      sound.unlock();
-      sim.reset();
-      camera.x = C.WORLD_WIDTH * 0.5;
-      camera.y = C.SURFACE_Y + 170;
-      camera.zoom = 1.0;
-      mode = 'playing';
-      ui.setScreen('playing');
-      ui.showToast('New colony spored — begin descent');
+      startSelectedLevel();
     },
     onToggleSpeed: function () {
       simSpeed = simSpeed === 1 ? 2 : 1;
@@ -78,6 +126,14 @@
   });
 
   const sim = new MM.Simulation(function (eventName, message) {
+    if (eventName === 'victory') {
+      sound.play('spore');
+      const idx = LEVELS.findIndex((l) => l.id === selectedLevelId);
+      mode = 'victory';
+      ui.updateVictory(sim, idx < LEVELS.length - 1);
+      ui.setScreen('victory');
+      return;
+    }
     sound.play(eventName);
     if (message && eventName !== 'gameover') {
       ui.showToast(message);
@@ -224,8 +280,8 @@
 
       sim.update(rawDt * simSpeed);
       ui.updateHUD(sim, camera.y);
-    } else if (mode === 'title') {
-      // Gentle living background animation on title screen
+    } else if (mode === 'title' || mode === 'levels' || mode === 'howto' || mode === 'exit') {
+      // Gentle living fungal forest animation behind the menu screens
       sim.time += rawDt * 0.65;
       for (let i = 0; i < sim.ambientSpores.length; i++) {
         const s = sim.ambientSpores[i];

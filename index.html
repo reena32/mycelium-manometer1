@@ -139,21 +139,101 @@
         </button>
       </footer>
 
-      <!-- Title Overlay -->
+      <!-- Main Menu Overlay -->
       <section id="overlay-title" class="overlay">
-        <div class="overlay-card title-card">
+        <div class="overlay-card menu-card">
+          <div class="menu-emblem" aria-hidden="true">
+            <span class="emblem-glow"></span>
+            <span class="emblem-cap"></span>
+            <span class="emblem-stem"></span>
+          </div>
           <p class="eyebrow">SUBTERRANEAN TURGOR SIMULATION</p>
           <h1>Mycelium Manometer<br><span>The Fungal Depths</span></h1>
-          <p class="subtitle">
-            Guide a living fungal network into the deep earth. Tap water pockets and nutrient veins,
-            balance hydrostatic pressure across your hyphae, and breach deeper strata before a surge ruptures the colony.
+          <p id="selected-level-pill" class="selected-level-pill">
+            Selected: <strong>1. Emerald Canopy</strong> · Goal 22 m
           </p>
-          <div class="quick-tips">
-            <span><strong>Click / Drag</strong> to extend hyphae</span>
-            <span><strong>Right-drag / Arrows</strong> to pan depth</span>
-            <span><strong>Scroll</strong> to zoom</span>
+
+          <nav class="menu-buttons" aria-label="Main menu">
+            <button id="btn-start" class="menu-btn primary-menu-btn" type="button">
+              <span class="btn-icon">▶</span>
+              <span>Play Game</span>
+            </button>
+            <button id="btn-levels" class="menu-btn" type="button">
+              <span class="btn-icon">◈</span>
+              <span>Level Selection</span>
+            </button>
+            <button id="btn-howto" class="menu-btn" type="button">
+              <span class="btn-icon">?</span>
+              <span>How to Play</span>
+            </button>
+            <button id="btn-menu-sound" class="menu-btn" type="button">
+              <span id="menu-sound-icon" class="btn-icon">♪</span>
+              <span id="menu-sound-label">Sound: On</span>
+            </button>
+            <button id="btn-exit" class="menu-btn exit-menu-btn" type="button">
+              <span class="btn-icon">⏻</span>
+              <span>Exit</span>
+            </button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- Level Selection Modal -->
+      <section id="overlay-levels" class="overlay hidden">
+        <div class="overlay-card modal-card">
+          <p class="eyebrow">CHOOSE YOUR DESCENT</p>
+          <h2>Level Selection</h2>
+          <div id="level-grid" class="level-grid" role="list"></div>
+          <div class="overlay-buttons">
+            <button id="btn-levels-back" class="secondary-btn" type="button">Back to Menu</button>
+            <button id="btn-levels-play" class="primary-btn" type="button">Play Selected</button>
           </div>
-          <button id="btn-start" class="primary-btn" type="button">Begin Descent</button>
+        </div>
+      </section>
+
+      <!-- How to Play Modal -->
+      <section id="overlay-howto" class="overlay hidden">
+        <div class="overlay-card modal-card howto-card">
+          <p class="eyebrow">FIELD MANUAL</p>
+          <h2>How to Play</h2>
+          <div class="howto-grid">
+            <div class="howto-item">
+              <span class="howto-badge grow">1 · Grow</span>
+              <p>Click underground to extend glowing hyphae from the nearest junction toward <strong>H₂O</strong>, <strong>N</strong>, and spore geodes.</p>
+            </div>
+            <div class="howto-item">
+              <span class="howto-badge pump">2 · Pump</span>
+              <p>Install pump bulbs on existing nodes to boost nutrient absorption, though they raise network pressure.</p>
+            </div>
+            <div class="howto-item">
+              <span class="howto-badge valve">3 · Valve</span>
+              <p>Place or toggle relief valves to bleed excess kPa pressure safely before hyphae rupture.</p>
+            </div>
+            <div class="howto-item">
+              <span class="howto-badge inspect">4 · Inspect</span>
+              <p>Select any junction to check its live turgor pressure, depth, type, and connected edges.</p>
+            </div>
+          </div>
+          <div class="howto-controls">
+            <span><strong>Right-Drag / WASD / Arrows</strong> Pan Depth</span>
+            <span><strong>Scroll</strong> Zoom</span>
+            <span><strong>V</strong> Emergency Vent</span>
+            <span><strong>P</strong> Pause</span>
+            <span><strong>M</strong> Mute</span>
+          </div>
+          <button id="btn-howto-back" class="primary-btn" type="button">Got It</button>
+        </div>
+      </section>
+
+      <!-- Exit Screen Overlay -->
+      <section id="overlay-exit" class="overlay hidden">
+        <div class="overlay-card compact-card">
+          <p class="eyebrow">SESSION ENDED</p>
+          <h2>Farewell, Explorer</h2>
+          <p class="subtitle">The fungal depths remain glowing beneath the earth. Close this browser tab to exit completely, or return to the menu anytime.</p>
+          <div class="overlay-buttons">
+            <button id="btn-exit-return" class="primary-btn" type="button">Return to Menu</button>
+          </div>
         </div>
       </section>
 
@@ -165,6 +245,25 @@
           <div class="overlay-buttons">
             <button id="btn-resume" class="primary-btn" type="button">Resume</button>
             <button id="btn-restart-pause" class="secondary-btn" type="button">Restart</button>
+            <button id="btn-menu-pause" class="secondary-btn" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Complete Overlay -->
+      <section id="overlay-victory" class="overlay hidden">
+        <div class="overlay-card compact-card">
+          <p class="eyebrow">DEPTH MILESTONE REACHED</p>
+          <h2 id="victory-title">Level Complete!</h2>
+          <p id="victory-subtitle" class="subtitle">Your mycelium colony stabilized the cavern pressure at target depth.</p>
+          <div class="summary-stats">
+            <div><span>Max Depth</span><strong id="vic-depth">0.0 m</strong></div>
+            <div><span>Nodes Grown</span><strong id="vic-nodes">0</strong></div>
+            <div><span>Spores Saved</span><strong id="vic-spores">0</strong></div>
+          </div>
+          <div class="overlay-buttons">
+            <button id="btn-next-level" class="primary-btn" type="button">Next Level</button>
+            <button id="btn-vic-menu" class="secondary-btn" type="button">Main Menu</button>
           </div>
         </div>
       </section>
@@ -180,7 +279,10 @@
             <div><span>Nodes Grown</span><strong id="stat-nodes">0</strong></div>
             <div><span>Spores Saved</span><strong id="stat-spores">0</strong></div>
           </div>
-          <button id="btn-restart-over" class="primary-btn" type="button">Re-Spore Colony</button>
+          <div class="overlay-buttons">
+            <button id="btn-restart-over" class="primary-btn" type="button">Re-Spore Colony</button>
+            <button id="btn-over-menu" class="secondary-btn" type="button">Main Menu</button>
+          </div>
         </div>
       </section>
     </main>

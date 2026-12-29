@@ -13,8 +13,16 @@ window.MM = window.MM || {};
         hudBottom: document.getElementById('hud-bottom'),
         manometerPanel: document.getElementById('manometer-panel'),
         overlayTitle: document.getElementById('overlay-title'),
+        overlayLevels: document.getElementById('overlay-levels'),
+        overlayHowTo: document.getElementById('overlay-howto'),
+        overlayExit: document.getElementById('overlay-exit'),
         overlayPause: document.getElementById('overlay-pause'),
+        overlayVictory: document.getElementById('overlay-victory'),
         overlayGameOver: document.getElementById('overlay-gameover'),
+        selectedLevelPill: document.getElementById('selected-level-pill'),
+        levelGrid: document.getElementById('level-grid'),
+        menuSoundIcon: document.getElementById('menu-sound-icon'),
+        menuSoundLabel: document.getElementById('menu-sound-label'),
         depthBadge: document.getElementById('depth-badge'),
         water: document.getElementById('metric-water'),
         nutrients: document.getElementById('metric-nutrients'),
@@ -37,24 +45,59 @@ window.MM = window.MM || {};
         statDepth: document.getElementById('stat-depth'),
         statNodes: document.getElementById('stat-nodes'),
         statSpores: document.getElementById('stat-spores'),
+        vicTitle: document.getElementById('victory-title'),
+        vicSubtitle: document.getElementById('victory-subtitle'),
+        vicDepth: document.getElementById('vic-depth'),
+        vicNodes: document.getElementById('vic-nodes'),
+        vicSpores: document.getElementById('vic-spores'),
+        btnNextLevel: document.getElementById('btn-next-level'),
         gameOverReason: document.getElementById('gameover-reason'),
         toolButtons: Array.from(document.querySelectorAll('.tool-btn'))
       };
 
       this._bindEvents();
+      this.renderLevels(MM.LEVELS || [], 1);
     }
 
     _bindEvents() {
-      document.getElementById('btn-start').addEventListener('click', () => this.cb.onStart && this.cb.onStart());
-      document.getElementById('btn-resume').addEventListener('click', () => this.cb.onTogglePause && this.cb.onTogglePause());
-      document.getElementById('btn-restart-pause').addEventListener('click', () => this.cb.onReset && this.cb.onReset());
-      document.getElementById('btn-restart-over').addEventListener('click', () => this.cb.onReset && this.cb.onReset());
-      document.getElementById('btn-reset').addEventListener('click', () => this.cb.onReset && this.cb.onReset());
-      document.getElementById('btn-pause').addEventListener('click', () => this.cb.onTogglePause && this.cb.onTogglePause());
-      document.getElementById('btn-speed').addEventListener('click', () => this.cb.onToggleSpeed && this.cb.onToggleSpeed());
-      document.getElementById('btn-mute').addEventListener('click', () => this.cb.onToggleMute && this.cb.onToggleMute());
-      document.getElementById('btn-vent-all').addEventListener('click', () => this.cb.onVentAll && this.cb.onVentAll());
-      document.getElementById('inspector-close').addEventListener('click', () => this.cb.onCloseInspector && this.cb.onCloseInspector());
+      const bind = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el && fn) el.addEventListener('click', fn);
+      };
+
+      // Main Menu
+      bind('btn-start', () => this.cb.onStart && this.cb.onStart());
+      bind('btn-levels', () => this.cb.onOpenLevels && this.cb.onOpenLevels());
+      bind('btn-howto', () => this.cb.onOpenHowTo && this.cb.onOpenHowTo());
+      bind('btn-menu-sound', () => this.cb.onToggleMute && this.cb.onToggleMute());
+      bind('btn-exit', () => this.cb.onExit && this.cb.onExit());
+
+      // Level Selection Modal
+      bind('btn-levels-back', () => this.cb.onReturnMenu && this.cb.onReturnMenu());
+      bind('btn-levels-play', () => this.cb.onStart && this.cb.onStart());
+
+      // How to Play Modal
+      bind('btn-howto-back', () => this.cb.onReturnMenu && this.cb.onReturnMenu());
+
+      // Exit Modal
+      bind('btn-exit-return', () => this.cb.onReturnMenu && this.cb.onReturnMenu());
+
+      // Pause / Victory / Game Over
+      bind('btn-resume', () => this.cb.onTogglePause && this.cb.onTogglePause());
+      bind('btn-restart-pause', () => this.cb.onReset && this.cb.onReset());
+      bind('btn-menu-pause', () => this.cb.onReturnMenu && this.cb.onReturnMenu());
+      bind('btn-next-level', () => this.cb.onNextLevel && this.cb.onNextLevel());
+      bind('btn-vic-menu', () => this.cb.onReturnMenu && this.cb.onReturnMenu());
+      bind('btn-restart-over', () => this.cb.onReset && this.cb.onReset());
+      bind('btn-over-menu', () => this.cb.onReturnMenu && this.cb.onReturnMenu());
+
+      // In-game HUD
+      bind('btn-reset', () => this.cb.onReset && this.cb.onReset());
+      bind('btn-pause', () => this.cb.onTogglePause && this.cb.onTogglePause());
+      bind('btn-speed', () => this.cb.onToggleSpeed && this.cb.onToggleSpeed());
+      bind('btn-mute', () => this.cb.onToggleMute && this.cb.onToggleMute());
+      bind('btn-vent-all', () => this.cb.onVentAll && this.cb.onVentAll());
+      bind('inspector-close', () => this.cb.onCloseInspector && this.cb.onCloseInspector());
 
       this.el.toolButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -64,6 +107,35 @@ window.MM = window.MM || {};
       });
     }
 
+    renderLevels(levels, selectedId) {
+      if (!this.el.levelGrid) return;
+      this.el.levelGrid.innerHTML = '';
+
+      levels.forEach((lvl) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'level-card' + (lvl.id === selectedId ? ' selected' : '');
+        card.style.setProperty('--lvl-accent', lvl.accent);
+        card.innerHTML = `
+          <div class="level-top">
+            <span class="level-name">${lvl.id}. ${lvl.name}</span>
+            <span class="level-diff">${lvl.difficulty}</span>
+          </div>
+          <div class="level-meta">${lvl.stratum} · Goal ${lvl.targetDepth} m</div>
+          <p class="level-desc">${lvl.description}</p>
+        `;
+        card.addEventListener('click', () => {
+          if (this.cb.onSelectLevel) this.cb.onSelectLevel(lvl.id);
+        });
+        this.el.levelGrid.appendChild(card);
+      });
+
+      const current = levels.find((l) => l.id === selectedId) || levels[0];
+      if (current && this.el.selectedLevelPill) {
+        this.el.selectedLevelPill.innerHTML = `Selected: <strong>${current.id}. ${current.name}</strong> · Goal ${current.targetDepth} m`;
+      }
+    }
+
     setScreen(mode) {
       const playing = mode === 'playing' || mode === 'paused';
       this.el.hudTop.classList.toggle('hidden', !playing);
@@ -71,7 +143,11 @@ window.MM = window.MM || {};
       this.el.manometerPanel.classList.toggle('hidden', !playing);
 
       this.el.overlayTitle.classList.toggle('hidden', mode !== 'title');
+      this.el.overlayLevels.classList.toggle('hidden', mode !== 'levels');
+      this.el.overlayHowTo.classList.toggle('hidden', mode !== 'howto');
+      this.el.overlayExit.classList.toggle('hidden', mode !== 'exit');
       this.el.overlayPause.classList.toggle('hidden', mode !== 'paused');
+      this.el.overlayVictory.classList.toggle('hidden', mode !== 'victory');
       this.el.overlayGameOver.classList.toggle('hidden', mode !== 'gameover');
 
       if (mode !== 'playing') {
@@ -92,6 +168,8 @@ window.MM = window.MM || {};
     setMuteLabel(muted) {
       this.el.btnMute.textContent = muted ? '✕' : '♪';
       this.el.btnMute.style.opacity = muted ? '0.55' : '1';
+      if (this.el.menuSoundIcon) this.el.menuSoundIcon.textContent = muted ? '✕' : '♪';
+      if (this.el.menuSoundLabel) this.el.menuSoundLabel.textContent = muted ? 'Sound: Off' : 'Sound: On';
     }
 
     showToast(message) {
@@ -104,6 +182,20 @@ window.MM = window.MM || {};
       }, 2400);
     }
 
+    updateVictory(sim, hasNextLevel) {
+      const lvl = sim.level;
+      this.el.vicTitle.textContent = lvl ? `${lvl.name} Complete!` : 'Level Complete!';
+      this.el.vicSubtitle.textContent = lvl
+        ? `Target depth of ${lvl.targetDepth} m achieved while keeping the fungal colony alive.`
+        : 'Your mycelium colony reached the target depth.';
+      this.el.vicDepth.textContent = `${sim.maxDepthMeters.toFixed(1)} m`;
+      this.el.vicNodes.textContent = String(sim.nodes.length);
+      this.el.vicSpores.textContent = String(sim.spores);
+      if (this.el.btnNextLevel) {
+        this.el.btnNextLevel.textContent = hasNextLevel ? 'Next Level' : 'Replay Abyss';
+      }
+    }
+
     updateGameOver(sim) {
       this.el.gameOverReason.textContent = sim.gameOverReason;
       this.el.statDepth.textContent = `${sim.maxDepthMeters.toFixed(1)} m`;
@@ -112,13 +204,13 @@ window.MM = window.MM || {};
     }
 
     updateHUD(sim, cameraY) {
-      this.el.depthBadge.textContent = `${sim.maxDepthMeters.toFixed(1)} m`;
+      const goal = sim.level && sim.level.targetDepth ? ` / ${sim.level.targetDepth}m` : '';
+      this.el.depthBadge.textContent = `${sim.maxDepthMeters.toFixed(1)}m${goal}`;
       this.el.water.textContent = `${Math.round(sim.water)}%`;
       this.el.nutrients.textContent = String(Math.floor(sim.nutrients));
       this.el.spores.textContent = String(sim.spores);
       this.el.integrity.textContent = `${Math.round(sim.integrity)}%`;
 
-      // Analog manometer needle sweeps -120deg (0 kPa) to +120deg (160 kPa)
       const p = Math.max(0, Math.min(C.MAX_GAUGE_PRESSURE, sim.networkPressure));
       const angle = -120 + (p / C.MAX_GAUGE_PRESSURE) * 240;
       this.el.needle.setAttribute('transform', `rotate(${angle.toFixed(1)} 70 70)`);
@@ -140,7 +232,6 @@ window.MM = window.MM || {};
       const stratum = sim.getStratumAtY(cameraY);
       this.el.strataLabel.textContent = stratum.name;
 
-      // Update node inspector if a node is selected
       if (sim.selectedNodeId != null) {
         const node = sim.getNodeById(sim.selectedNodeId);
         if (node) {

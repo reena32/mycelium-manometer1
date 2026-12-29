@@ -52,3 +52,58 @@ MM.CONFIG = {
     bioPalette: ['#3de0b8', '#42b8ff', '#8a7dff', '#c97cff', '#52f2c8']
   }
 };
+
+MM.LEVELS = [
+  {
+    id: 1,
+    name: 'Emerald Canopy',
+    stratum: 'Topsoil & Moss Grotto',
+    difficulty: 'Easy',
+    targetDepth: 22,
+    startNutrients: 56,
+    pressureOffset: -6,
+    rockCount: 16,
+    cameraY: 390,
+    accent: '#3de0b8',
+    description: 'Gentle turgor pressure and rich nutrient veins beneath the glowing forest floor.'
+  },
+  {
+    id: 2,
+    name: 'Azure Vault',
+    stratum: 'Blue Mycelial Vault',
+    difficulty: 'Normal',
+    targetDepth: 42,
+    startNutrients: 48,
+    pressureOffset: 4,
+    rockCount: 22,
+    cameraY: 420,
+    accent: '#42b8ff',
+    description: 'Balanced subterranean pressure with wider shale boulders and deeper water pockets.'
+  },
+  {
+    id: 3,
+    name: 'Indigo Conduit',
+    stratum: 'Deep Pipe Rift',
+    difficulty: 'Hard',
+    targetDepth: 64,
+    startNutrients: 42,
+    pressureOffset: 12,
+    rockCount: 28,
+    cameraY: 440,
+    accent: '#8a7dff',
+    description: 'Pressurized cavern strata where relief valves and smart routing are essential.'
+  },
+  {
+    id: 4,
+    name: 'Amethyst Abyss',
+    stratum: 'Fungal Abyss',
+    difficulty: 'Expert',
+    targetDepth: 88,
+    startNutrients: 38,
+    pressureOffset: 18,
+    rockCount: 34,
+    cameraY: 450,
+    accent: '#d56bff',
+    description: 'Extreme depths. Only carefully balanced networks survive the abyssal surge.'
+  }
+];

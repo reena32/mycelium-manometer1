@@ -255,6 +255,18 @@ window.MM = window.MM || {};
       return { ok: true, parent, x: tx, y: ty, cost: C.COST_GROW };
     }
 
+    consumeMove() {
+      if (this.gameOver || this.victory) return false;
+      if (this.remainingMoves <= 0) return false;
+      this.remainingMoves = Math.max(0, this.remainingMoves - 1);
+      if (this.remainingMoves <= 0 && !this.victory) {
+        this.gameOver = true;
+        this.gameOverReason = 'You ran out of moves before reaching the target depth.';
+        this.onEvent('gameover', this.gameOverReason);
+      }
+      return true;
+    }
+
     tryGrow(targetX, targetY) {
       const check = this.canGrowAt(targetX, targetY);
       if (!check.ok) {

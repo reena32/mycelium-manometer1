@@ -132,10 +132,16 @@
       sim.nodes.forEach((n) => { n.pressure = nextP; });
     },
     onStepPressure: function (delta) {
-      if (mode !== 'playing') return;
+      if (mode !== 'playing' || sim.remainingMoves <= 0) return;
       const nextP = Math.max(12, Math.min(C.MAX_GAUGE_PRESSURE, sim.networkPressure + delta));
-      sim.networkPressure = nextP;
-      sim.nodes.forEach((n) => { n.pressure = nextP; });
+      if (nextP !== sim.networkPressure) {
+        sim.networkPressure = nextP;
+        sim.nodes.forEach((n) => { n.pressure = nextP; });
+        sim.consumeMove();
+      }
+    },
+    onCommitManometerMove: function () {
+      if (mode === 'playing') sim.consumeMove();
     }
   });
 
@@ -249,7 +255,11 @@
     const k = e.key.toLowerCase();
     keys.add(k);
 
-    if (k === 'p' && (mode === 'playing' || mode === 'paused')) {
+    if (k === 'arrowup' && mode === 'playing' && !e.repeat) {
+      sim.consumeMove();
+    } else if (k === 'arrowdown' && mode === 'playing' && !e.repeat) {
+      sim.consumeMove();
+    } else if (k === 'p' && (mode === 'playing' || mode === 'paused')) {
       mode = mode === 'playing' ? 'paused' : 'playing';
       ui.setScreen(mode);
       lastTime = performance.now();

@@ -42,6 +42,7 @@ window.MM = window.MM || {};
         if (this._dragging) {
           this._dragging = false;
           try { this.canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+          if (this.onCommitMove) this.onCommitMove();
         }
       };
       this.canvas.addEventListener('pointerup', stop);

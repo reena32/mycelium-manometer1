@@ -71,6 +71,9 @@ window.MM = window.MM || {};
         this.manometer.onStep = (delta) => {
           if (this.cb.onStepPressure) this.cb.onStepPressure(delta);
         };
+        this.manometer.onCommitMove = () => {
+          if (this.cb.onCommitManometerMove) this.cb.onCommitManometerMove();
+        };
       }
       this.renderLevels(MM.LEVELS || [], 1);
     }

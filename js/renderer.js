@@ -165,6 +165,7 @@ window.MM = window.MM || {};
       this._drawFruitingCrown(ctx, sim);
       this._drawEdges(ctx, sim);
       this._drawPulses(ctx, sim);
+      this._drawPressureTanks(ctx, sim);
       this._drawNodes(ctx, sim);
       this._drawHoverPreview(ctx, sim, hoverWorld, activeTool);
       this._drawParticles(ctx, sim);
@@ -635,6 +636,63 @@ window.MM = window.MM || {};
         ctx.beginPath();
         ctx.arc(x, y, 3, 0, Math.PI * 2);
         ctx.fill();
+      }
+    }
+
+    _drawPressureTanks(ctx, sim) {
+      if (!sim.tanks || !sim.tanks.length) return;
+      for (let i = 0; i < sim.tanks.length; i++) {
+        const t = sim.tanks[i];
+        const p = Math.round(t.pressure);
+        const tp = Math.round(t.targetPressure);
+        const safe = Math.round(t.safeLimit);
+        const overLimit = p >= safe;
+        const statusText = overLimit ? 'OVERLOAD' : t.stabilized ? 'STABILIZED' : 'UNSTABLE';
+        const statusColor = overLimit ? '#e066ff' : t.stabilized ? '#3de0b8' : '#57b0ff';
+
+        const boxW = 92;
+        const boxH = 54;
+        const ox = t.x < C.WORLD_WIDTH * 0.5 ? -boxW - 14 : 14;
+        const oy = -boxH * 0.5;
+        const bx = t.x + ox;
+        const by = t.y + oy;
+
+        ctx.save();
+        // Connector pipe from hyphae node to tank
+        ctx.strokeStyle = statusColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(t.x, t.y);
+        ctx.lineTo(ox < 0 ? bx + boxW : bx, t.y);
+        ctx.stroke();
+
+        // Tank housing
+        ctx.fillStyle = 'rgba(7, 15, 26, 0.9)';
+        ctx.strokeStyle = statusColor;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, boxW, boxH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Fill bar along bottom of tank
+        const fillRatio = Math.max(0.05, Math.min(1, p / C.MAX_GAUGE_PRESSURE));
+        ctx.fillStyle = `${statusColor}44`;
+        ctx.fillRect(bx + 2, by + boxH - 6, (boxW - 4) * fillRatio, 4);
+
+        // Tank metrics text
+        ctx.fillStyle = '#e6f7f5';
+        ctx.font = '700 9.5px "Segoe UI", sans-serif';
+        ctx.fillText(`${t.name}: ${p} kPa`, bx + 6, by + 13);
+
+        ctx.fillStyle = '#9ac0d4';
+        ctx.font = '600 8.5px "Segoe UI", sans-serif';
+        ctx.fillText(`T:${tp}  MAX:${safe}`, bx + 6, by + 26);
+
+        ctx.fillStyle = statusColor;
+        ctx.font = '800 8.5px "Segoe UI", sans-serif';
+        ctx.fillText(statusText, bx + 6, by + 40);
+        ctx.restore();
       }
     }
 

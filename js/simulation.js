@@ -24,6 +24,7 @@ window.MM = window.MM || {};
 
       this.nodes = [];
       this.edges = [];
+      this.tanks = [];
       this.pockets = [];
       this.rocks = [];
       this.pulses = [];
@@ -125,6 +126,28 @@ window.MM = window.MM || {};
       this._addEdge(root, mid);
       this._addEdge(mid, left);
       this._addEdge(mid, right);
+
+      // Interconnected underground pressure tanks linked to the hyphae network
+      const baseTP = (this.level && this.level.targetPressure) || 55;
+      const tankSpecs = [
+        { name: 'Tank α', node: left,  offset: 0 },
+        { name: 'Tank β', node: right, offset: 4 },
+        { name: 'Tank γ', node: mid,   offset: -4 }
+      ];
+      for (let i = 0; i < tankSpecs.length; i++) {
+        const spec = tankSpecs[i];
+        this.tanks.push({
+          id: i + 1,
+          name: spec.name,
+          nodeId: spec.node.id,
+          x: spec.node.x,
+          y: spec.node.y,
+          pressure: spec.node.pressure,
+          targetPressure: Math.max(24, Math.min(130, baseTP + spec.offset)),
+          safeLimit: C.CRITICAL_PRESSURE,
+          stabilized: false
+        });
+      }
     }
 
     _seedAmbientSpores() {
@@ -538,6 +561,16 @@ window.MM = window.MM || {};
 
       if (this.level && this.level.targetDepth) {
         this.progress = Math.min(100, (this.maxDepthMeters / this.level.targetDepth) * 100);
+      }
+
+      // Sync interconnected pressure tanks with their linked hyphae nodes
+      for (let i = 0; i < this.tanks.length; i++) {
+        const t = this.tanks[i];
+        const node = this.getNodeById(t.nodeId);
+        if (node) {
+          t.pressure = node.pressure;
+          t.stabilized = Math.abs(t.pressure - t.targetPressure) <= 4;
+        }
       }
 
       // Compute aggregate network pressure & stress damage

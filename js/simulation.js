@@ -118,6 +118,7 @@ window.MM = window.MM || {};
 
       // Dormant spore dead-ends along subterranean pathways (disabled in Level 1 tutorial)
       const allowSpores = !this.level || this.level.hasDormantSpores !== false;
+      const cycleScale = (this.level && this.level.sporeCycleScale) || 1.0;
       if (allowSpores) {
         for (let i = 0; i < 8; i++) {
           const y = C.SURFACE_Y + 230 + i * 240 + (Math.random() - 0.5) * 60;
@@ -126,8 +127,8 @@ window.MM = window.MM || {};
             x,
             y: Math.min(C.WORLD_HEIGHT - 80, y),
             radius: 26 + Math.random() * 8,
-            cycle: 14 + Math.random() * 6,
-            timer: Math.random() * 10,
+            cycle: (14 + Math.random() * 6) * cycleScale,
+            timer: Math.random() * 10 * cycleScale,
             activeDuration: 5.5,
             state: 'dormant' // dormant | warning | active
           });
@@ -666,6 +667,11 @@ window.MM = window.MM || {};
           ds.state = 'dormant';
           ds.timer = 0;
         }
+      }
+
+      if (this.level && this.level.dynamicPressure) {
+        const baseTP = this.level.targetPressure || 112;
+        this.targetPressure = baseTP + Math.sin(this.time * 0.35) * 10;
       }
 
       // Compute aggregate network pressure & stress damage

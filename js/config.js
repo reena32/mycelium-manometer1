@@ -111,13 +111,17 @@ MM.LEVELS = [
     stratum: 'Fungal Abyss',
     difficulty: 'Expert',
     targetDepth: 88,
-    maxMoves: 72,
+    maxMoves: 38,
     targetPressure: 112,
     startNutrients: 38,
-    pressureOffset: 18,
+    pressureOffset: 20,
     rockCount: 34,
+    tankCount: 3,
+    hasDormantSpores: true,
+    dynamicPressure: true,
+    sporeCycleScale: 0.65,
     cameraY: 450,
     accent: '#d56bff',
-    description: 'Extreme depths. Only carefully balanced networks survive the abyssal surge.'
+    description: 'Split network lanes, 3 linked tanks, shifting target pressure, fast-cycling spores, and a strict 38-move limit.'
   }
 ];

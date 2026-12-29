@@ -176,6 +176,12 @@ window.MM = window.MM || {};
       ctx.closePath();
       ctx.fill();
 
+      // Hydrostatic pressure calculation from column height difference (Δh = h_right - h_left)
+      const deltaH = this.displayRight - this.displayLeft;
+      const calculatedP = Math.max(0, Math.min(C.MAX_GAUGE_PRESSURE, tp + (deltaH / 1.3) * C.MAX_GAUGE_PRESSURE));
+      const diffFromTarget = Math.round(calculatedP - tp);
+      const aligned = Math.abs(diffFromTarget) <= 2;
+
       // 5. Meniscus caps & digital readout
       ctx.fillStyle = '#e8ffff';
       ctx.fillRect(leftX - 6, leftY - 1.5, 12, 3);
@@ -184,11 +190,14 @@ window.MM = window.MM || {};
       ctx.fillStyle = '#e6f7f5';
       ctx.font = '800 13px "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`${Math.round(p)} kPa`, centerX, 24);
+      ctx.fillText(`${Math.round(calculatedP)} kPa`, centerX, 24);
 
-      ctx.fillStyle = '#84a5b8';
-      ctx.font = '600 9px "Segoe UI", sans-serif';
-      ctx.fillText(aligned ? 'ALIGNED' : `TARGET ${Math.round(tp)}`, centerX, h - 8);
+      const cmpText = aligned
+        ? `MATCH (${Math.round(tp)} kPa)`
+        : `${diffFromTarget > 0 ? '+' : ''}${diffFromTarget} vs ${Math.round(tp)} kPa`;
+      ctx.fillStyle = aligned ? '#7ef7d4' : diffFromTarget > 0 ? '#e066ff' : '#57b0ff';
+      ctx.font = '700 9.5px "Segoe UI", sans-serif';
+      ctx.fillText(cmpText, centerX, h - 8);
 
       ctx.restore();
     }

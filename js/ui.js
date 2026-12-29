@@ -241,9 +241,14 @@ window.MM = window.MM || {};
 
       const p = Math.max(0, Math.min(C.MAX_GAUGE_PRESSURE, sim.networkPressure));
       const tp = Math.max(0, Math.min(C.MAX_GAUGE_PRESSURE, sim.targetPressure || 55));
+      const diffP = Math.round(p - tp);
       if (this.el.tankPressure) this.el.tankPressure.textContent = `${Math.round(p)} kPa`;
       if (this.el.targetPressure) this.el.targetPressure.textContent = `${Math.round(tp)} kPa`;
-      if (this.el.gaugeTargetLabel) this.el.gaugeTargetLabel.textContent = `Target: ${Math.round(tp)} kPa`;
+      if (this.el.gaugeTargetLabel) {
+        this.el.gaugeTargetLabel.textContent = Math.abs(diffP) <= 2
+          ? `✓ Match (${Math.round(tp)} kPa)`
+          : `ΔP: ${diffP > 0 ? '+' : ''}${diffP} kPa vs ${Math.round(tp)}`;
+      }
 
       const pct = Math.max(0, Math.min(100, Math.round(sim.progress || 0)));
       if (this.el.progressText) this.el.progressText.textContent = `${pct}%`;

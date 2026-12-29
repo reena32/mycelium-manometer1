@@ -81,7 +81,10 @@ window.MM = window.MM || {};
     _bindEvents() {
       const bind = (id, fn) => {
         const el = document.getElementById(id);
-        if (el && fn) el.addEventListener('click', fn);
+        if (el && fn) el.addEventListener('click', () => {
+          if (this.cb.onButtonClick) this.cb.onButtonClick();
+          fn();
+        });
       };
 
       // Main Menu

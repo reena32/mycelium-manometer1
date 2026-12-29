@@ -123,6 +123,10 @@
     onCloseInspector: function () {
       sim.selectedNodeId = null;
     },
+    onButtonClick: function () {
+      sound.unlock();
+      sound.play('click');
+    },
     onAdjustPressure: function (normHeight, isLeftArm) {
       if (mode !== 'playing') return;
       const tp = sim.targetPressure || 55;

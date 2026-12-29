@@ -94,14 +94,16 @@ MM.LEVELS = [
     stratum: 'Deep Pipe Rift',
     difficulty: 'Hard',
     targetDepth: 64,
-    maxMoves: 56,
+    maxMoves: 32,
     targetPressure: 95,
     startNutrients: 42,
-    pressureOffset: 12,
+    pressureOffset: 16,
     rockCount: 28,
+    tankCount: 3,
+    hasDormantSpores: true,
     cameraY: 440,
     accent: '#8a7dff',
-    description: 'Pressurized cavern strata where relief valves and smart routing are essential.'
+    description: '3 linked tanks, pressure warnings, and active dormant spore dead-ends. Equalize columns while avoiding dangerous pathways.'
   },
   {
     id: 4,

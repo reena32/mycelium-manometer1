@@ -1,0 +1,54 @@
+window.MM = window.MM || {};
+
+MM.CONFIG = {
+  WORLD_WIDTH: 1600,
+  WORLD_HEIGHT: 2600,
+  SURFACE_Y: 220,
+  PIXELS_PER_METER: 22,
+
+  // Pressure (kPa) thresholds
+  MAX_GAUGE_PRESSURE: 160,
+  SAFE_PRESSURE: 75,
+  ELEVATED_PRESSURE: 112,
+  CRITICAL_PRESSURE: 138,
+  RUPTURE_PRESSURE: 150,
+
+  // Growth & tool costs (in Nutrients)
+  MAX_GROW_DISTANCE: 138,
+  MIN_NODE_SPACING: 32,
+  COST_GROW: 6,
+  COST_PUMP: 14,
+  COST_VALVE: 10,
+
+  // Resource starting values
+  START_NUTRIENTS: 46,
+  START_WATER: 100,
+  START_PRESSURE: 32,
+
+  // Soil strata from shallow emerald forest floor to deep violet abyss
+  STRATA: [
+    { name: 'Emerald Canopy Floor', startY: 220,  endY: 580,  top: '#0b221e', bottom: '#0a1c22', grain: 'rgba(56,214,167,0.08)', resistance: 1.0, pressureMod: 0 },
+    { name: 'Moss & Root Grotto',   startY: 580,  endY: 1000, top: '#0a1c22', bottom: '#0b182c', grain: 'rgba(58,158,214,0.07)', resistance: 1.15, pressureMod: 8 },
+    { name: 'Azure Mycelial Vault', startY: 1000, endY: 1480, top: '#0b182c', bottom: '#111430', grain: 'rgba(84,132,255,0.07)', resistance: 1.35, pressureMod: 16 },
+    { name: 'Indigo Conduit Rift',  startY: 1480, endY: 2020, top: '#111430', bottom: '#17102c', grain: 'rgba(138,104,255,0.07)', resistance: 1.55, pressureMod: 26 },
+    { name: 'Amethyst Fungal Abyss',startY: 2020, endY: 2600, top: '#17102c', bottom: '#090716', grain: 'rgba(196,118,255,0.07)', resistance: 1.8, pressureMod: 38 }
+  ],
+
+  COLORS: {
+    skyTop: '#050b14',
+    skyBottom: '#0c2a29',
+    surfaceMoss: '#1d5a46',
+    surfaceHighlight: '#41c79a',
+    hyphaCalm: '#3de0b8',
+    hyphaElevated: '#66a6ff',
+    hyphaCritical: '#e066ff',
+    waterPocket: '#3eb8ff',
+    nutrientPocket: '#38e8a8',
+    sporePocket: '#c685ff',
+    rockColor: '#131d2d',
+    pipeBody: '#1e3545',
+    pipeHighlight: '#4a7a8e',
+    pipeBand: '#2b5f63',
+    bioPalette: ['#3de0b8', '#42b8ff', '#8a7dff', '#c97cff', '#52f2c8']
+  }
+};

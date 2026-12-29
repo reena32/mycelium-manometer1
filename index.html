@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mycelium Manometer: The Fungal Depths</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="game-shell" class="game-shell">
+    <!-- Responsive Canvas Stage -->
+    <main id="stage" class="stage" aria-label="Mycelium simulation canvas">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Top HUD Bar -->
+      <header id="hud-top" class="hud-top hidden">
+        <div class="hud-brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-title">MYCELIUM MANOMETER</span>
+          <span id="depth-badge" class="badge">0.0 m</span>
+        </div>
+
+        <div class="hud-metrics">
+          <div class="metric-card" title="System Hydration">
+            <span class="metric-label">Water</span>
+            <span id="metric-water" class="metric-value water">100%</span>
+          </div>
+          <div class="metric-card" title="Stored Nutrients">
+            <span class="metric-label">Nutrients</span>
+            <span id="metric-nutrients" class="metric-value nutrient">40</span>
+          </div>
+          <div class="metric-card" title="Bioluminescent Spores">
+            <span class="metric-label">Spores</span>
+            <span id="metric-spores" class="metric-value spore">0</span>
+          </div>
+          <div class="metric-card" title="Network Integrity">
+            <span class="metric-label">Integrity</span>
+            <span id="metric-integrity" class="metric-value integrity">100%</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-speed" class="icon-btn" type="button" title="Toggle simulation speed (Space/1/2)" aria-label="Simulation speed">1×</button>
+          <button id="btn-pause" class="icon-btn" type="button" title="Pause / Resume (P)" aria-label="Pause">❚❚</button>
+          <button id="btn-mute" class="icon-btn" type="button" title="Mute / Unmute audio (M)" aria-label="Toggle audio">♪</button>
+          <button id="btn-reset" class="icon-btn" type="button" title="Restart expedition" aria-label="Restart">↻</button>
+        </div>
+      </header>
+
+      <!-- Diegetic Analog Manometer Gauge -->
+      <aside id="manometer-panel" class="manometer-panel hidden" aria-label="Network pressure manometer">
+        <div class="gauge-frame">
+          <svg id="manometer-svg" viewBox="0 0 140 140" class="manometer-svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="dial-bg" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#142b33"/>
+                <stop offset="72%" stop-color="#0b1526"/>
+                <stop offset="100%" stop-color="#090717"/>
+              </radialGradient>
+              <linearGradient id="brass-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#53d6ba"/>
+                <stop offset="50%" stop-color="#284c73"/>
+                <stop offset="100%" stop-color="#a86dff"/>
+              </linearGradient>
+            </defs>
+            <circle cx="70" cy="70" r="66" fill="url(#brass-ring)"/>
+            <circle cx="70" cy="70" r="59" fill="url(#dial-bg)" stroke="#1d3548" stroke-width="2"/>
+
+            <!-- Colored pressure arcs (Emerald -> Electric Blue -> Violet) -->
+            <path d="M 28 98 A 48 48 0 0 1 70 22" fill="none" stroke="#3de0b8" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+            <path d="M 70 22 A 48 48 0 0 1 106 42" fill="none" stroke="#57b0ff" stroke-width="5" stroke-linecap="round" opacity="0.92"/>
+            <path d="M 106 42 A 48 48 0 0 1 112 98" fill="none" stroke="#d56bff" stroke-width="5" stroke-linecap="round" opacity="0.95"/>
+
+            <!-- Needle group rotated dynamically via JS -->
+            <g id="manometer-needle" transform="rotate(-120 70 70)">
+              <polygon points="70,24 67.2,72 72.8,72" fill="#f7f1de"/>
+              <circle cx="70" cy="70" r="6" fill="#caa361" stroke="#3b2f1c" stroke-width="1.5"/>
+              <circle cx="70" cy="70" r="2.2" fill="#172221"/>
+            </g>
+
+            <text x="70" y="96" text-anchor="middle" class="dial-label">kPa</text>
+            <text id="manometer-readout" x="70" y="113" text-anchor="middle" class="dial-value">0</text>
+          </svg>
+        </div>
+        <div class="gauge-caption">
+          <span id="pressure-status" class="status-pill status-calm">OPTIMAL</span>
+          <span id="strata-label" class="strata-label">Topsoil Loam</span>
+        </div>
+      </aside>
+
+      <!-- Node Inspector Toast (shown when Inspect tool selects a node) -->
+      <div id="node-inspector" class="node-inspector hidden" role="status">
+        <div class="inspector-title">
+          <span id="inspector-name">Hyphal Junction</span>
+          <button id="inspector-close" class="inspector-close" type="button" aria-label="Close inspector">×</button>
+        </div>
+        <div class="inspector-grid">
+          <span>Pressure</span><strong id="insp-pressure">0 kPa</strong>
+          <span>Depth</span><strong id="insp-depth">0.0 m</strong>
+          <span>Type</span><strong id="insp-type">Node</strong>
+          <span>Edges</span><strong id="insp-edges">0</strong>
+        </div>
+      </div>
+
+      <!-- Transient Status Message -->
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- Bottom Tool Dock -->
+      <footer id="hud-bottom" class="hud-bottom hidden">
+        <div class="tool-dock" role="toolbar" aria-label="Mycelium tools">
+          <button class="tool-btn active" data-tool="grow" type="button" title="Grow Hypha (1)">
+            <span class="tool-key">1</span>
+            <span class="tool-icon">✦</span>
+            <span class="tool-name">Grow</span>
+            <span class="tool-cost">6 N</span>
+          </button>
+          <button class="tool-btn" data-tool="bulb" type="button" title="Place Pump Bulb (2)">
+            <span class="tool-key">2</span>
+            <span class="tool-icon">◉</span>
+            <span class="tool-name">Pump</span>
+            <span class="tool-cost">14 N</span>
+          </button>
+          <button class="tool-btn" data-tool="valve" type="button" title="Vent Pressure / Place Valve (3)">
+            <span class="tool-key">3</span>
+            <span class="tool-icon">◈</span>
+            <span class="tool-name">Valve</span>
+            <span class="tool-cost">10 N</span>
+          </button>
+          <button class="tool-btn" data-tool="inspect" type="button" title="Inspect Node (4)">
+            <span class="tool-key">4</span>
+            <span class="tool-icon">◎</span>
+            <span class="tool-name">Inspect</span>
+            <span class="tool-cost">Free</span>
+          </button>
+        </div>
+
+        <button id="btn-vent-all" class="vent-btn" type="button" title="Emergency pressure release (V)">
+          Release Pressure <span class="key-hint">V</span>
+        </button>
+      </footer>
+
+      <!-- Title Overlay -->
+      <section id="overlay-title" class="overlay">
+        <div class="overlay-card title-card">
+          <p class="eyebrow">SUBTERRANEAN TURGOR SIMULATION</p>
+          <h1>Mycelium Manometer<br><span>The Fungal Depths</span></h1>
+          <p class="subtitle">
+            Guide a living fungal network into the deep earth. Tap water pockets and nutrient veins,
+            balance hydrostatic pressure across your hyphae, and breach deeper strata before a surge ruptures the colony.
+          </p>
+          <div class="quick-tips">
+            <span><strong>Click / Drag</strong> to extend hyphae</span>
+            <span><strong>Right-drag / Arrows</strong> to pan depth</span>
+            <span><strong>Scroll</strong> to zoom</span>
+          </div>
+          <button id="btn-start" class="primary-btn" type="button">Begin Descent</button>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="overlay hidden">
+        <div class="overlay-card compact-card">
+          <h2>Simulation Paused</h2>
+          <p class="subtitle">Network turgor pressure is held steady.</p>
+          <div class="overlay-buttons">
+            <button id="btn-resume" class="primary-btn" type="button">Resume</button>
+            <button id="btn-restart-pause" class="secondary-btn" type="button">Restart</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Collapse / Game Over Overlay -->
+      <section id="overlay-gameover" class="overlay hidden">
+        <div class="overlay-card compact-card">
+          <p class="eyebrow danger">NETWORK COLLAPSE</p>
+          <h2>Turgor Failure</h2>
+          <p id="gameover-reason" class="subtitle">Sustained overpressure ruptured the main mycelium trunk.</p>
+          <div class="summary-stats">
+            <div><span>Max Depth</span><strong id="stat-depth">0.0 m</strong></div>
+            <div><span>Nodes Grown</span><strong id="stat-nodes">0</strong></div>
+            <div><span>Spores Saved</span><strong id="stat-spores">0</strong></div>
+          </div>
+          <button id="btn-restart-over" class="primary-btn" type="button">Re-Spore Colony</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Ordered classic scripts (work cleanly via both file:// and HTTP servers) -->
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -29,7 +29,11 @@
     ui.setScreen('playing');
     lastTime = performance.now();
     if (lvl) {
-      ui.showToast(`${lvl.name} — Reach ${lvl.targetDepth} m depth!`);
+      if (lvl.id === 1) {
+        ui.showToast('Tutorial: Drag U-tube or press ↑/↓ to match 55 kPa and stabilize Tank α!');
+      } else {
+        ui.showToast(`${lvl.name} — Reach ${lvl.targetDepth} m depth!`);
+      }
     }
   }
 

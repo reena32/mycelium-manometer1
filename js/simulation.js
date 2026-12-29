@@ -116,19 +116,22 @@ window.MM = window.MM || {};
         });
       }
 
-      // Dormant spore dead-ends along subterranean pathways
-      for (let i = 0; i < 8; i++) {
-        const y = C.SURFACE_Y + 230 + i * 240 + (Math.random() - 0.5) * 60;
-        const x = 180 + Math.random() * (C.WORLD_WIDTH - 360);
-        this.dormantSpores.push({
-          x,
-          y: Math.min(C.WORLD_HEIGHT - 80, y),
-          radius: 26 + Math.random() * 8,
-          cycle: 14 + Math.random() * 6,
-          timer: Math.random() * 10,
-          activeDuration: 5.5,
-          state: 'dormant' // dormant | warning | active
-        });
+      // Dormant spore dead-ends along subterranean pathways (disabled in Level 1 tutorial)
+      const allowSpores = !this.level || this.level.hasDormantSpores !== false;
+      if (allowSpores) {
+        for (let i = 0; i < 8; i++) {
+          const y = C.SURFACE_Y + 230 + i * 240 + (Math.random() - 0.5) * 60;
+          const x = 180 + Math.random() * (C.WORLD_WIDTH - 360);
+          this.dormantSpores.push({
+            x,
+            y: Math.min(C.WORLD_HEIGHT - 80, y),
+            radius: 26 + Math.random() * 8,
+            cycle: 14 + Math.random() * 6,
+            timer: Math.random() * 10,
+            activeDuration: 5.5,
+            state: 'dormant' // dormant | warning | active
+          });
+        }
       }
     }
 
@@ -150,7 +153,8 @@ window.MM = window.MM || {};
         { name: 'Tank β', node: right, offset: 4 },
         { name: 'Tank γ', node: mid,   offset: -4 }
       ];
-      for (let i = 0; i < tankSpecs.length; i++) {
+      const maxTanks = (this.level && this.level.tankCount) ? this.level.tankCount : tankSpecs.length;
+      for (let i = 0; i < Math.min(maxTanks, tankSpecs.length); i++) {
         const spec = tankSpecs[i];
         this.tanks.push({
           id: i + 1,

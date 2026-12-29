@@ -58,16 +58,18 @@ MM.LEVELS = [
     id: 1,
     name: 'Emerald Canopy',
     stratum: 'Topsoil & Moss Grotto',
-    difficulty: 'Easy',
+    difficulty: 'Tutorial',
     targetDepth: 22,
     maxMoves: 28,
     targetPressure: 55,
     startNutrients: 56,
     pressureOffset: -6,
-    rockCount: 16,
+    rockCount: 10,
+    tankCount: 1,
+    hasDormantSpores: false,
     cameraY: 390,
     accent: '#3de0b8',
-    description: 'Gentle turgor pressure and rich nutrient veins beneath the glowing forest floor.'
+    description: 'Beginner tutorial: 1 linked tank, no spore obstacles. Learn liquid adjustment and exact equalization.'
   },
   {
     id: 2,

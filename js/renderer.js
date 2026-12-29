@@ -647,15 +647,20 @@ window.MM = window.MM || {};
         const tp = Math.round(t.targetPressure);
         const safe = Math.round(t.safeLimit);
         const overLimit = p >= safe;
-        const statusText = overLimit ? 'OVERLOAD' : t.stabilized ? 'STABILIZED' : 'UNSTABLE';
-        const statusColor = overLimit ? '#e066ff' : t.stabilized ? '#3de0b8' : '#57b0ff';
+        const warning = t.warning || p >= safe - 18;
+        const statusText = overLimit ? 'BLOWOUT!' : warning ? 'WARNING' : t.stabilized ? 'STABILIZED' : 'UNSTABLE';
+        const statusColor = (overLimit || warning) ? '#ff4d4d' : t.stabilized ? '#3de0b8' : '#57b0ff';
+
+        const shakeAmp = overLimit ? 4.2 : warning ? 1.8 : 0;
+        const shakeX = shakeAmp ? (Math.random() - 0.5) * shakeAmp * 2 : 0;
+        const shakeY = shakeAmp ? (Math.random() - 0.5) * shakeAmp * 2 : 0;
 
         const boxW = 92;
         const boxH = 54;
         const ox = t.x < C.WORLD_WIDTH * 0.5 ? -boxW - 14 : 14;
         const oy = -boxH * 0.5;
-        const bx = t.x + ox;
-        const by = t.y + oy;
+        const bx = t.x + ox + shakeX;
+        const by = t.y + oy + shakeY;
 
         ctx.save();
         // Connector pipe from hyphae node to tank

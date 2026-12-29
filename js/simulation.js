@@ -570,6 +570,30 @@ window.MM = window.MM || {};
         if (node) {
           t.pressure = node.pressure;
           t.stabilized = Math.abs(t.pressure - t.targetPressure) <= 4;
+          t.warning = t.pressure >= t.safeLimit - 18;
+
+          // Pressure leakage particle effect when tank is in warning/danger state
+          if (t.warning && Math.random() < 0.35) {
+            this.particles.push({
+              x: t.x + (Math.random() - 0.5) * 18,
+              y: t.y - 12,
+              vx: (Math.random() - 0.5) * 38,
+              vy: -24 - Math.random() * 44,
+              life: 0.45,
+              maxLife: 0.45,
+              size: 2.2 + Math.random() * 2,
+              color: t.pressure >= t.safeLimit ? '#ff4d4d' : '#ff884d'
+            });
+          }
+
+          // Critical blowout -> immediate Game Over
+          if (t.pressure >= C.RUPTURE_PRESSURE) {
+            this._spawnBurst(t.x, t.y, '#ff4d4d', 28);
+            this.gameOver = true;
+            this.gameOverReason = `${t.name} suffered a critical pressure blowout (${Math.round(t.pressure)} kPa)!`;
+            this.onEvent('gameover', this.gameOverReason);
+            return;
+          }
         }
       }
 

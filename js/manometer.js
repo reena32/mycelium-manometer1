@@ -199,6 +199,17 @@ window.MM = window.MM || {};
       ctx.font = '700 9.5px "Segoe UI", sans-serif';
       ctx.fillText(cmpText, centerX, h - 8);
 
+      // 6. Exact-match success pulse ring animation
+      if (sim.exactMatchFlash > 0) {
+        const progress = 1 - sim.exactMatchFlash;
+        const ringR = 14 + progress * 44;
+        ctx.strokeStyle = `rgba(126, 247, 212, ${sim.exactMatchFlash * 0.85})`;
+        ctx.lineWidth = 3 * sim.exactMatchFlash;
+        ctx.beginPath();
+        ctx.arc(centerX, targetY, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
       ctx.restore();
     }
 

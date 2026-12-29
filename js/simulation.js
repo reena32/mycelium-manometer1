@@ -43,6 +43,8 @@ window.MM = window.MM || {};
       this.maxDepthMeters = 0;
       this.time = 0;
       this.ruptureCooldown = 0;
+      this.exactMatchCooldown = 0;
+      this.exactMatchFlash = 0;
       this.ventFlash = 0;
       this.selectedNodeId = null;
       this.gameOver = false;
@@ -420,6 +422,8 @@ window.MM = window.MM || {};
       if (this.gameOver) return;
       this.time += dt;
       if (this.ruptureCooldown > 0) this.ruptureCooldown -= dt;
+      if (this.exactMatchCooldown > 0) this.exactMatchCooldown -= dt;
+      if (this.exactMatchFlash > 0) this.exactMatchFlash = Math.max(0, this.exactMatchFlash - dt * 1.4);
       if (this.ventFlash > 0) this.ventFlash = Math.max(0, this.ventFlash - dt * 2.2);
 
       // Base ambient pressure growth increases slowly with depth and water
@@ -501,8 +505,22 @@ window.MM = window.MM || {};
         }
       }
 
-      // Bonus score tick when tank pressure stays near target pressure
-      if (Math.abs(this.networkPressure - this.targetPressure) <= 12) {
+      // Exact-match detection: stabilize connected pressure tank & refund +1 move
+      if (Math.abs(this.networkPressure - this.targetPressure) <= 2) {
+        this.score += 6 * dt;
+        if (this.exactMatchCooldown <= 0) {
+          this.exactMatchCooldown = 5.0;
+          this.exactMatchFlash = 1.0;
+          this.remainingMoves = Math.min(this.maxMoves, this.remainingMoves + 1);
+          this.integrity = Math.min(100, this.integrity + 6);
+          this.score += 75;
+          for (let i = 0; i < this.nodes.length; i++) {
+            this.nodes[i].pressure += (this.targetPressure - this.nodes[i].pressure) * 0.65;
+          }
+          this._spawnBurst(C.WORLD_WIDTH * 0.5, C.SURFACE_Y + 4, '#7ef7d4', 18);
+          this.onEvent('spore', 'Exact Match! Tank stabilized (+1 Move)');
+        }
+      } else if (Math.abs(this.networkPressure - this.targetPressure) <= 12) {
         this.score += 6 * dt;
       }
 

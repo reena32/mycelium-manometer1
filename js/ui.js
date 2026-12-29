@@ -87,6 +87,7 @@ window.MM = window.MM || {};
 
       // How to Play Modal
       bind('btn-howto-back', () => this.cb.onReturnMenu && this.cb.onReturnMenu());
+      bind('btn-howto-start', () => this.cb.onStart && this.cb.onStart());
 
       // Exit Modal
       bind('btn-exit-return', () => this.cb.onReturnMenu && this.cb.onReturnMenu());
